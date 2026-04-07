@@ -1067,13 +1067,13 @@
                     const mode = document.getElementById('lengd-mode')?.value || 'enkel';
                     const direction = document.getElementById('lengd-direction')?.value || 'storre';
                     const count = 18;
-                    applyAdaptiveGrid(container, 2);
+                    container.className = "";
+                    container.style.cssText = "display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:20px 50px;";
 
+                    const tasks = [];
                     const seenSkala = new Set();
-                    for (let i = 0; i < count; i++) {
-                        const div = document.createElement('div');
-                        div.style.cssText = "display:flex;align-items:center;gap:10px;width:100%;";
-
+                    let safetyLimit = count * 100;
+                    while (tasks.length < count && safetyLimit-- > 0) {
                         if (mode === 'enkel') {
                             let fromUnit, toUnit, amount, answer;
                             let found = false;
@@ -1113,16 +1113,17 @@
                                 amount = cf >= 1 ? 5 : 5 * Math.round(1 / cf);
                                 answer = cf >= 1 ? 5 * cf : 5;
                             }
-                            currentAnswers.push(`${answer} ${toUnit}`);
                             const skalaKey = `${amount}${fromUnit}>${toUnit}`;
-                            if (seenSkala.has(skalaKey)) { container.appendChild(div); continue; }
+                            if (seenSkala.has(skalaKey)) continue;
                             seenSkala.add(skalaKey);
-                            div.innerHTML =
-                                `<span style="font-size:9px;font-weight:700;color:#d1d5db;width:18px;flex-shrink:0;line-height:1;">${i+1}</span>` +
-                                `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;white-space:nowrap;">${amount}&nbsp;${fromUnit}&nbsp;=</span>` +
-                                `<span style="border-bottom:1px solid black;width:90px;flex-shrink:0;display:inline-block;"></span>` +
-                                `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;">${toUnit}</span>`;
-
+                            const taskNum = tasks.length + 1;
+                            tasks.push({
+                                answer: `${answer} ${toUnit}`,
+                                html: `<span style="font-size:9px;font-weight:700;color:#d1d5db;width:18px;flex-shrink:0;line-height:1;">${taskNum}</span>` +
+                                      `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;white-space:nowrap;">${amount}&nbsp;${fromUnit}&nbsp;=</span>` +
+                                      `<span style="border-bottom:1px solid black;width:90px;flex-shrink:0;display:inline-block;"></span>` +
+                                      `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;">${toUnit}</span>`
+                            });
                         } else {
                             // Blandade enheter
                             const idx1 = Math.floor(Math.random() * selectedUnits.length);
@@ -1134,15 +1135,24 @@
                             const a2 = Math.floor(Math.random() * 9) + 1;
                             const ansVal = a1 * (SK_UNIT_FACTORS[addU1] / SK_UNIT_FACTORS[targetUnit]) +
                                            a2 * (SK_UNIT_FACTORS[addU2] / SK_UNIT_FACTORS[targetUnit]);
-                            currentAnswers.push(`${ansVal} ${targetUnit}`);
-                            div.innerHTML =
-                                `<span style="font-size:9px;font-weight:700;color:#d1d5db;width:18px;flex-shrink:0;line-height:1;">${i+1}</span>` +
-                                `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;white-space:nowrap;">${a1}&nbsp;${addU1}&nbsp;+&nbsp;${a2}&nbsp;${addU2}&nbsp;=</span>` +
-                                `<span style="border-bottom:1px solid black;width:90px;flex-shrink:0;display:inline-block;"></span>` +
-                                `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;">${targetUnit}</span>`;
+                            const taskNum = tasks.length + 1;
+                            tasks.push({
+                                answer: `${ansVal} ${targetUnit}`,
+                                html: `<span style="font-size:9px;font-weight:700;color:#d1d5db;width:18px;flex-shrink:0;line-height:1;">${taskNum}</span>` +
+                                      `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;white-space:nowrap;">${a1}&nbsp;${addU1}&nbsp;+&nbsp;${a2}&nbsp;${addU2}&nbsp;=</span>` +
+                                      `<span style="border-bottom:1px solid black;width:90px;flex-shrink:0;display:inline-block;"></span>` +
+                                      `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;">${targetUnit}</span>`
+                            });
                         }
-                        container.appendChild(div);
                     }
+
+                    tasks.forEach(task => {
+                        currentAnswers.push(task.answer);
+                        const div = document.createElement('div');
+                        div.style.cssText = "display:flex;align-items:center;gap:10px;width:100%;";
+                        div.innerHTML = task.html;
+                        container.appendChild(div);
+                    });
 
                 } else {
                     // Skala sub-category
