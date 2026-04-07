@@ -60,7 +60,7 @@
                 width: 210mm !important;
                 height: 297mm !important;
                 margin: 0 auto !important;
-                padding: 15mm !important;
+                padding: 20mm !important;
                 page-break-after: always;
             }
             body.printing-booklet .draft-page {
@@ -73,6 +73,7 @@
             height: 297mm;
             background: white;
             padding: 20mm;
+            box-sizing: border-box;
             box-shadow: 0 10px 30px rgba(0,0,0,0.1);
             border: 1px solid #eee;
             position: relative;
@@ -105,7 +106,12 @@
 
         #content-area {
             flex: 1;
-            margin-bottom: 20px;
+            min-height: 0;
+        }
+
+        #content-area > * {
+            min-height: 0;
+            overflow: hidden;
         }
 
         /* Sidebar navigation buttons – compact */
@@ -378,7 +384,7 @@
             let html = bookletPages.map(page => `
                 <div class="a4-page">
                     ${PAGE_HEADER.replace('__TITLE__', page.title)}
-                    <div class="${page.contentClass}" style="flex:1;margin-bottom:20px;">${page.contentHTML}</div>
+                    <div class="${page.contentClass}" style="${page.contentStyle ? page.contentStyle + ';' : ''}flex:1;">${page.contentHTML}</div>
                     ${PAGE_FOOTER}
                 </div>`).join('');
 
@@ -430,6 +436,7 @@
                 id: pageCounter,
                 title: titleEl.innerText,
                 contentClass: contentArea.className,
+                contentStyle: contentArea.style.cssText,
                 contentHTML: contentArea.innerHTML,
                 answers: currentAnswers.slice()
             });
@@ -669,6 +676,28 @@
             if (wrapper) wrapper.style.display = useDecimals ? 'block' : 'none';
         }
 
+        function applyAdaptiveGrid(container, cols) {
+            container.className = "";
+            container.style.cssText =
+                "display:grid;" +
+                "grid-template-columns:repeat(" + cols + ",1fr);" +
+                "grid-auto-rows:1fr;" +
+                "align-content:stretch;" +
+                "height:100%;" +
+                "min-height:0;" +
+                "gap:6px 12px;";
+        }
+
+        function applyAdaptiveFlex(container, extraStyle) {
+            container.className = "";
+            container.style.cssText =
+                "display:flex;" +
+                "flex-direction:column;" +
+                "height:100%;" +
+                "min-height:0;" +
+                (extraStyle || "");
+        }
+
         function generateWorksheet() {
             const container = document.getElementById('content-area');
             container.innerHTML = '';
@@ -694,7 +723,7 @@
                     return parseFloat((intPart + decPart / decFactor).toFixed(decimalCount));
                 }
 
-                container.className = "grid grid-cols-3 gap-x-8 gap-y-8 mt-4";
+                applyAdaptiveGrid(container, 3);
                 const seenRäkning = new Set();
                 for (let i = 0; i < 15; i++) {
                     let n1, n2;
@@ -847,7 +876,7 @@
                 }
             } else if (currentArea === 'decimaltal') {
                 const level = document.getElementById('dec-level').value;
-                container.className = "grid grid-cols-2 gap-x-12 gap-y-6 mt-4";
+                applyAdaptiveGrid(container, 2);
                 const seenDecimaltal = new Set();
                 for (let i = 0; i < 20; i++) {
                     let n1, n2, dedupAttempts = 0;
@@ -866,7 +895,7 @@
                 }
             } else if (currentArea === 'klockan') {
                 const mode = document.getElementById('clock-mode').value;
-                container.className = "grid grid-cols-4 gap-x-6 gap-y-10 mt-4";
+                applyAdaptiveGrid(container, 4);
                 const seenKlockan = new Set();
                 for (let i = 0; i < 24; i++) {
                     let h, m, dedupAttempts = 0;
@@ -887,7 +916,7 @@
                 }
             } else if (currentArea === 'bråk') {
                 const style = document.getElementById('frac-style').value;
-                container.className = "grid grid-cols-3 gap-6 mt-4";
+                applyAdaptiveGrid(container, 3);
                 const seenBråk = new Set();
                 for (let i = 0; i < 15; i++) {
                     let den, num, dedupAttempts = 0;
@@ -905,7 +934,7 @@
                     container.appendChild(div);
                 }
             } else if (currentArea === 'tallinjer') {
-                container.className = "flex flex-col gap-10 mt-6";
+                applyAdaptiveFlex(container, "justify-content:space-between;padding-top:4px;padding-bottom:4px;");
                 const seenTallinjer = new Set();
                 for (let i = 0; i < 8; i++) {
                     let start, dedupAttempts = 0;
@@ -937,12 +966,12 @@
                     });
                     if (selectedVol.length < 2) {
                         container.className = "flex items-center justify-center";
+                        container.style.cssText = "";
                         container.innerHTML = '<p class="text-gray-400 italic text-xl mt-16 text-center">Välj minst 2 enheter ovan.</p>';
                         return;
                     }
 
-                    container.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:16px;width:100%;";
-                    container.className = "";
+                    applyAdaptiveGrid(container, 2);
                     const seenVolym = new Set();
                     const count = 18;
 
@@ -976,7 +1005,7 @@
                         currentAnswers.push(`${fmtNum(answerNum)} ${toUnit}`);
 
                         const div = document.createElement('div');
-                        div.style.cssText = "display:flex;align-items:baseline;width:100%;margin-bottom:20px;";
+                        div.style.cssText = "display:flex;align-items:center;width:100%;";
                         div.innerHTML =
                             `<span style="font-size:9px;font-weight:700;color:#d1d5db;width:18px;flex-shrink:0;line-height:1;">${i+1}</span>` +
                             `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;white-space:nowrap;">${fmtNum(amount)}&nbsp;${fromUnit}&nbsp;=</span>` +
@@ -994,7 +1023,7 @@
                     if (useCylinder)  shapes.push('cylinder');
                     if (shapes.length === 0) shapes.push('ratblock');
 
-                    container.className = "grid grid-cols-2 gap-6 mt-4";
+                    applyAdaptiveGrid(container, 2);
                     const seenVolym3D = new Set();
 
                     for (let i = 0; i < 6; i++) {
@@ -1010,11 +1039,11 @@
                         const div = document.createElement('div');
                         div.style.cssText = "display:flex;flex-direction:column;align-items:center;padding:12px 8px 12px 8px;border:1px solid #f0f0f0;border-radius:12px;";
                         div.innerHTML = `
-                            <span style="align-self:flex-start;font-size:8px;font-weight:700;color:#d1d5db;text-transform:uppercase;margin-bottom:10px;">#${i+1}</span>
-                            <div style="width:100%;display:flex;justify-content:center;align-items:center;min-height:160px;">
+                            <span style="align-self:flex-start;font-size:8px;font-weight:700;color:#d1d5db;text-transform:uppercase;margin-bottom:6px;">#${i+1}</span>
+                            <div style="flex:1;width:100%;display:flex;justify-content:center;align-items:center;min-height:0;overflow:hidden;">
                                 ${result.svg}
                             </div>
-                            <p style="font-size:0.82rem;font-weight:600;color:#6b7280;text-align:center;margin-top:10px;margin-bottom:4px;">Beräkna volymen.</p>
+                            <p style="font-size:0.82rem;font-weight:600;color:#6b7280;text-align:center;margin-top:6px;margin-bottom:2px;">Beräkna volymen.</p>
                             <p style="font-size:0.82rem;margin-top:2px;">Svar: _________________</p>`;
                         container.appendChild(div);
                     }
@@ -1031,19 +1060,19 @@
                     });
                     if (selectedUnits.length < 2) {
                         container.className = "flex items-center justify-center";
+                        container.style.cssText = "";
                         container.innerHTML = '<p class="text-gray-400 italic text-xl mt-16 text-center">Välj minst 2 enheter ovan.</p>';
                         return;
                     }
                     const mode = document.getElementById('lengd-mode')?.value || 'enkel';
                     const direction = document.getElementById('lengd-direction')?.value || 'storre';
                     const count = 18;
-                    container.style.cssText = "display:grid;grid-template-columns:1fr 1fr;column-gap:50px;margin-top:16px;width:100%;";
-                    container.className = "";
+                    applyAdaptiveGrid(container, 2);
 
                     const seenSkala = new Set();
                     for (let i = 0; i < count; i++) {
                         const div = document.createElement('div');
-                        div.style.cssText = "display:flex;align-items:baseline;gap:10px;margin-bottom:25px;width:100%;";
+                        div.style.cssText = "display:flex;align-items:center;gap:10px;width:100%;";
 
                         if (mode === 'enkel') {
                             let fromUnit, toUnit, amount, answer;
@@ -1121,7 +1150,7 @@
                     const skalaScale = document.getElementById('skala-scale')?.value || '1:5';
                     const includeReverse = document.getElementById('skala-reverse')?.checked || false;
                     const [scaleNum, scaleDen] = skalaScale.split(':').map(Number);
-                    container.className = "flex flex-col gap-0 mt-4 px-3";
+                    applyAdaptiveFlex(container, "padding-left:12px;padding-right:12px;");
                     const count = Math.floor(Math.random() * 3) + 10;
 
                     for (let i = 0; i < count; i++) {
@@ -1178,7 +1207,7 @@
             } else if (currentArea === 'geometri_objekt') {
                 const geoCat = document.getElementById('geo-category')?.value ?? 'vinklar';
                 if (geoCat === 'vinklar') {
-                    container.className = "grid grid-cols-3 gap-4 mt-4";
+                    applyAdaptiveGrid(container, 3);
                     const angleCount = Math.floor(Math.random() * 4) + 6;
                     const seenVinklar = new Set();
                     for (let i = 0; i < angleCount; i++) {
@@ -1201,7 +1230,7 @@
                     if (document.getElementById('geo-triangel')?.checked) selectedShapes.push('triangel');
                     if (document.getElementById('geo-cirkel')?.checked) selectedShapes.push('cirkel');
                     if (selectedShapes.length === 0) selectedShapes.push('kvadrat');
-                    container.className = "grid grid-cols-2 gap-6 mt-4";
+                    applyAdaptiveGrid(container, 2);
                     const seenGeoShapes = new Set();
                     for (let i = 0; i < 6; i++) {
                         const shape = selectedShapes[i % selectedShapes.length];
@@ -1226,7 +1255,7 @@
                     }
                 }
             } else if (currentArea === 'koordinater') {
-                container.className = "grid grid-cols-2 gap-8 mt-4";
+                applyAdaptiveGrid(container, 2);
                 const seenKoord = new Set();
                 for (let i = 0; i < 4; i++) {
                     let coordX, coordY, dedupAttempts = 0;
