@@ -974,13 +974,13 @@
                             dedupAttempts++;
                         } while (seenAvrund.has(`${num.toFixed(numDecimals)}:${target}`) && dedupAttempts < 100);
                         seenAvrund.add(`${num.toFixed(numDecimals)}:${target}`);
-                        const instruction = `Avrunda till närmaste ${targetNames[target]}:`;
                         const numStr = num.toFixed(numDecimals).replace('.', ',');
+                        const instruction = `Avrunda ${numStr} till närmaste ${targetNames[target]}:`;
                         const ansStr = target === 'heltal' ? String(rounded) : rounded.toFixed(parseInt(target)).replace('.', ',');
                         currentAnswers.push(ansStr);
                         const div = document.createElement('div');
                         div.className = "flex items-center gap-1 p-2 border-b border-gray-100";
-                        div.innerHTML = `<span class="text-[9px] font-bold text-gray-300 flex-shrink-0" style="width:16px;">${i+1}</span><span class="text-sm font-medium flex-1 truncate">${instruction} <strong>${numStr}</strong> ≈</span><span class="border-b border-dotted border-gray-400 flex-shrink-0" style="width:72px;height:20px;"></span>`;
+                        div.innerHTML = `<span class="text-[9px] font-bold text-gray-300 flex-shrink-0" style="width:16px;">${i+1}</span><span class="text-sm font-medium flex-1 truncate">${instruction}</span><span class="border-b border-dotted border-gray-400 flex-shrink-0" style="width:72px;height:20px;"></span>`;
                         container.appendChild(div);
                     }
                 }
