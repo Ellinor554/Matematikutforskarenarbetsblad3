@@ -735,7 +735,7 @@
         // ── KOORDINATSYSTEM SVG BUILDER ──────────────────────────────────────────
         function buildKoordSVG(systemType, points, taskType) {
             const isFirst = systemType === 'first_quadrant';
-            const CELL = isFirst ? 21 : 10;
+            const CELL = isFirst ? 21 : 15;
             const UNITS = isFirst ? 10 : 20;
             const HALF = UNITS / 2;
             const PL = 30, PT = 20, PR = 24, PB = 26;
@@ -790,7 +790,7 @@
 
             // Tick marks and numbers
             let labels = '';
-            const numFS = isFirst ? 9 : 8;
+            const numFS = isFirst ? 9 : 7;
             const step = isFirst ? 1 : 2;
             const tickLen = 3;
 
