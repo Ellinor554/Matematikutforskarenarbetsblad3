@@ -1158,7 +1158,7 @@
                     container.appendChild(div);
                 }
             } else if (currentArea === 'tallinjer') {
-                applyAdaptiveFlex(container, "justify-content:space-between;padding-top:2px;padding-bottom:2px;");
+                applyAdaptiveFlex(container, "justify-content:space-between;padding-top:4px;padding-bottom:4px;");
 
                 const NL_MODES = [
                     { rangeMin: 0,  rangeMax: 500, step: 25,  decimal: false },
@@ -1166,7 +1166,6 @@
                     { rangeMin: -5, rangeMax: 5,   step: 1,   decimal: false },
                     { rangeMin: 0,  rangeMax: 1,   step: 0.1, decimal: true  }
                 ];
-                const NL_LETTERS = ['A', 'B', 'C', 'D', 'E'];
                 const nlRangeSel = document.getElementById('nl-range')?.value ?? 'mix';
 
                 function generateNumberLineTask(taskIndex) {
@@ -1179,36 +1178,46 @@
                     const mode = NL_MODES[modeIndex];
                     const { rangeMin, rangeMax, step, decimal } = mode;
                     const totalSteps = Math.round((rangeMax - rangeMin) / step);
-                    const windowSteps = Math.floor(Math.random() * 3) + 4; // 4, 5, or 6
-                    const maxStart = totalSteps - windowSteps;
+                    // Use 6–8 steps so there are always ≥5 interior tick positions
+                    const windowSteps = Math.floor(Math.random() * 3) + 6; // 6, 7, or 8
+                    const maxStart = Math.max(0, totalSteps - windowSteps);
                     const startStep = Math.floor(Math.random() * (maxStart + 1));
                     const windowStart = rangeMin + startStep * step;
-                    const tickCount = windowSteps + 1;
+                    const tickCount = windowSteps + 1; // 7, 8, or 9 ticks
 
-                    // Pick 5 unique sorted tick indices for points A–E
+                    // Pick 5 unique sorted interior tick indices (strictly between first and last)
+                    // interiorCount is always 5–7 given windowSteps 6–8, so 5 unique values
+                    // are guaranteed to be found within the attempt limit.
                     const usedIndices = new Set();
-                    while (usedIndices.size < 5) {
-                        usedIndices.add(Math.floor(Math.random() * tickCount));
+                    const interiorCount = tickCount - 2; // indices 1 … tickCount-2
+                    let attempts = 0;
+                    while (usedIndices.size < 5 && attempts < 1000) {
+                        usedIndices.add(Math.floor(Math.random() * interiorCount) + 1);
+                        attempts++;
+                    }
+                    // Safety: fill remaining slots sequentially if (against all odds) we fell short
+                    for (let fi = 1; usedIndices.size < 5; fi++) {
+                        usedIndices.add(fi);
                     }
                     const pointIndices = [...usedIndices].sort((a, b) => a - b);
 
-                    // Record answers
-                    pointIndices.forEach((idx, li) => {
+                    // Record answers (no letter prefix — students fill in the value)
+                    pointIndices.forEach(idx => {
                         const v = windowStart + idx * step;
                         const val = decimal ? parseFloat(v.toFixed(1)) : Math.round(v);
-                        currentAnswers.push(`${NL_LETTERS[li]}=${val}`);
+                        currentAnswers.push(String(val));
                     });
 
                     // SVG layout constants
-                    const W = 760, H = 172;
+                    const W = 760, H = 150;
                     const LX = 32, RX = W - 32;
                     const lineLen = RX - LX;
-                    const LINE_Y = 74;
+                    const LINE_Y = 50;
                     const TICK_H = 9;
-                    const LABEL_Y = LINE_Y + TICK_H + 13;
-                    const LETTER_Y = LINE_Y - TICK_H - 8;
-                    const BOX_W = 26, BOX_H = 26;
-                    const BOX_Y = LINE_Y + 52;
+                    const LABEL_Y = LINE_Y + TICK_H + 14; // numeric labels below ticks
+                    const BOX_W = 72, BOX_H = 40;              // large boxes for 3-digit numbers
+                    const LABEL_TO_BOX_SPACING = 17;
+                    const BOX_Y = LABEL_Y + LABEL_TO_BOX_SPACING;
 
                     // Tick x-positions
                     const tickXs = [];
@@ -1217,7 +1226,7 @@
                     }
 
                     // Box centre x-positions (evenly spread)
-                    const boxCentres = NL_LETTERS.map((_, p) => LX + (p / 4) * lineLen);
+                    const boxCentres = [0, 1, 2, 3, 4].map(p => LX + (p / 4) * lineLen);
 
                     let s = '';
 
@@ -1237,14 +1246,14 @@
                         }
                     }
 
-                    // ── Dashed arrows from boxes to tick marks (drawn before boxes) ──
+                    // ── Dashed arrows from boxes up to tick marks (drawn before boxes) ──
                     for (let p = 0; p < 5; p++) {
                         const bx = boxCentres[p];
                         const tx = tickXs[pointIndices[p]];
                         const arrowEndY = LINE_Y + TICK_H + 2;
-                        // Dashed line
+                        // Dashed line from top-centre of box to just below the tick
                         s += `<line x1="${bx}" y1="${BOX_Y}" x2="${tx}" y2="${arrowEndY}" stroke="#aaa" stroke-width="1.2" stroke-dasharray="4,3"/>`;
-                        // Arrowhead at tick end
+                        // Arrowhead pointing at the tick
                         const dx = tx - bx, dy = arrowEndY - BOX_Y;
                         const len = Math.sqrt(dx * dx + dy * dy) || 1;
                         const ux = dx / len, uy = dy / len;
@@ -1253,18 +1262,16 @@
                         s += `<polygon points="${tx},${arrowEndY} ${ax1},${ay1} ${ax2},${ay2}" fill="#aaa"/>`;
                     }
 
-                    // ── Green dots and letter labels at each point ──
+                    // ── Green dots at each point (no letter labels) ──
                     for (let p = 0; p < 5; p++) {
                         const tx = tickXs[pointIndices[p]];
                         s += `<circle cx="${tx}" cy="${LINE_Y}" r="4.5" fill="#4f7c75" stroke="white" stroke-width="1.5"/>`;
-                        s += `<text x="${tx}" y="${LETTER_Y}" text-anchor="middle" font-size="12" font-weight="700" fill="#4f7c75" font-family="Inter,sans-serif">${NL_LETTERS[p]}</text>`;
                     }
 
-                    // ── Answer boxes ──
+                    // ── Large empty answer boxes (no letter labels) ──
                     for (let p = 0; p < 5; p++) {
                         const bx = boxCentres[p] - BOX_W / 2;
-                        s += `<rect x="${bx}" y="${BOX_Y}" width="${BOX_W}" height="${BOX_H}" rx="4" fill="white" stroke="#555" stroke-width="1.5"/>`;
-                        s += `<text x="${boxCentres[p]}" y="${BOX_Y + BOX_H - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="#555" font-family="Inter,sans-serif">${NL_LETTERS[p]}</text>`;
+                        s += `<rect x="${bx}" y="${BOX_Y}" width="${BOX_W}" height="${BOX_H}" rx="5" fill="white" stroke="#555" stroke-width="1.5"/>`;
                     }
 
                     return `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;">${s}</svg>`;
@@ -1274,7 +1281,7 @@
                     const div = document.createElement('div');
                     div.style.cssText = "width:100%;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;";
                     div.innerHTML =
-                        `<div style="font-size:8px;font-weight:700;color:#bbb;margin-bottom:1px;font-family:'Inter',sans-serif;letter-spacing:0.08em;">UPPGIFT ${i + 1}</div>` +
+                        `<div style="font-size:8px;font-weight:700;color:#bbb;margin-bottom:2px;font-family:'Inter',sans-serif;letter-spacing:0.08em;">UPPGIFT ${i + 1}</div>` +
                         generateNumberLineTask(i);
                     container.appendChild(div);
                 }
