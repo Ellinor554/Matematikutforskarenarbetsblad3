@@ -1246,7 +1246,7 @@
                     });
 
                 } else {
-                    // Skala sub-category — single column, max 8–10 tasks
+                    // Skala sub-category — single column, exactly 8 tasks
                     const skalaMode = document.getElementById('skala-mode')?.value || 'forminskning';
                     const skalaScaleSetting = document.getElementById('skala-scale')?.value || 'blanda';
                     const includeReverse = document.getElementById('skala-reverse')?.checked || false;
@@ -1255,11 +1255,20 @@
                     const FORMINSKNING_SCALES = ['1:2', '1:5', '1:10', '1:20', '1:50', '1:100'];
                     const FORSTORING_SCALES   = ['2:1', '5:1', '10:1', '20:1', '50:1', '100:1'];
 
-                    // Single-column layout — full page width, spacious
-                    container.className = "";
-                    container.style.cssText = "display:flex;flex-direction:column;width:100%;padding-left:4px;padding-right:4px;";
+                    // Unit helpers for varied mm/cm/dm generation
+                    const SKALA_UNITS = ['mm', 'cm', 'dm'];
+                    const SKALA_UNIT_TO_MM = { mm: 1, cm: 10, dm: 100 };
+                    function skalaPickDisplayUnit(mm) {
+                        if (Number.isInteger(mm / 100) && mm >= 100) return { val: mm / 100, unit: 'dm' };
+                        if (Number.isInteger(mm / 10)  && mm >= 10)  return { val: mm / 10,  unit: 'cm' };
+                        return { val: mm, unit: 'mm' };
+                    }
 
-                    const count = Math.floor(Math.random() * 3) + 8; // 8–10 tasks
+                    // Single-column layout — full page width, evenly distributed
+                    container.className = "";
+                    container.style.cssText = "display:flex;flex-direction:column;justify-content:space-between;width:100%;padding-left:4px;padding-right:4px;";
+
+                    const count = 8; // exactly 8 tasks per page
                     const seenSkalaKeys = new Set();
                     let generated = 0;
                     let safetyLimit = count * 25;
@@ -1279,50 +1288,63 @@
                         let problemText, answer, dedupKey;
 
                         if (skalaMode === 'forminskning') {
-                            // scale a:b (a<b) → drawing = real * (a/b) = real / (b/a)
-                            const scaleFactor = scaleDen / scaleNum; // divide real by this to get drawing
+                            // scale 1:b → drawing = real / b
+                            const scaleFactor = scaleDen / scaleNum; // b
                             if (!isReverse) {
-                                // Real length → drawing length
+                                // Pick drawing unit and value k, derive real measurement
+                                const drawingUnit = SKALA_UNITS[Math.floor(Math.random() * SKALA_UNITS.length)];
                                 const k = Math.floor(Math.random() * 8) + 1;
-                                const realLength = k * scaleFactor;
-                                const drawingLength = k;
-                                const unit = 'cm';
-                                dedupKey = `f:${taskScale}:r${realLength}`;
+                                const drawingMm = k * SKALA_UNIT_TO_MM[drawingUnit];
+                                const realMm = drawingMm * scaleFactor;
+                                const { val: realDisplay, unit: realUnit } = skalaPickDisplayUnit(realMm);
+                                if (realDisplay > 999) continue;
+                                dedupKey = `f:${taskScale}:${drawingUnit}${k}`;
                                 if (seenSkalaKeys.has(dedupKey)) continue;
-                                answer = `${drawingLength} ${unit}`;
-                                problemText = `En sträcka är ${realLength}\u00a0${unit} i verkligheten. Hur lång är den på ritningen i skala ${taskScale}?`;
+                                answer = `${k} ${drawingUnit}`;
+                                problemText = `En sträcka är ${realDisplay}\u00a0${realUnit} i verkligheten. Hur lång är den på ritningen i skala ${taskScale}?`;
                             } else {
-                                // Drawing length → real length
-                                const drawingLength = Math.floor(Math.random() * 10) + 1;
-                                const realLength = drawingLength * scaleFactor;
-                                const unit = 'cm';
-                                dedupKey = `fr:${taskScale}:d${drawingLength}`;
+                                // Drawing length → real length (reverse)
+                                // drawingMm × integer scaleFactor always yields a whole number — no modulo guard needed
+                                const drawingUnit = SKALA_UNITS[Math.floor(Math.random() * SKALA_UNITS.length)];
+                                const drawingLength = Math.floor(Math.random() * 8) + 1;
+                                const drawingMm = drawingLength * SKALA_UNIT_TO_MM[drawingUnit];
+                                const realMm = drawingMm * scaleFactor;
+                                const { val: realDisplay, unit: realUnit } = skalaPickDisplayUnit(realMm);
+                                if (realDisplay > 999) continue;
+                                dedupKey = `fr:${taskScale}:${drawingUnit}${drawingLength}`;
                                 if (seenSkalaKeys.has(dedupKey)) continue;
-                                answer = `${realLength} ${unit}`;
-                                problemText = `På ritningen (skala\u00a0${taskScale}) är en sträcka ${drawingLength}\u00a0cm. Hur lång är den i verkligheten?`;
+                                answer = `${realDisplay} ${realUnit}`;
+                                problemText = `På ritningen (skala\u00a0${taskScale}) är en sträcka ${drawingLength}\u00a0${drawingUnit}. Hur lång är den i verkligheten?`;
                             }
                         } else {
-                            // Förstoring: scale a:b (a>b=1) → drawing = real * (a/b) = real * a
-                            const scaleFactor = scaleNum / scaleDen;
+                            // Förstoring: scale a:1 → drawing = real * a
+                            const scaleFactor = scaleNum; // a
                             if (!isReverse) {
-                                // Real length → drawing length
-                                const realLength = Math.floor(Math.random() * 8) + 1;
-                                const drawingLengthMm = realLength * scaleFactor;
-                                const drawingUnit = drawingLengthMm >= 10 ? 'cm' : 'mm';
-                                const drawingDisplay = drawingUnit === 'cm' ? drawingLengthMm / 10 : drawingLengthMm;
-                                dedupKey = `e:${taskScale}:r${realLength}`;
+                                // Pick real unit (limit large units for big scales to keep numbers sane)
+                                const realUnitPool = scaleFactor >= 50 ? ['mm'] : scaleFactor >= 20 ? ['mm', 'cm'] : SKALA_UNITS;
+                                const realUnit = realUnitPool[Math.floor(Math.random() * realUnitPool.length)];
+                                const realLength = Math.floor(Math.random() * 6) + 1;
+                                const realMm = realLength * SKALA_UNIT_TO_MM[realUnit];
+                                const drawingMm = realMm * scaleFactor;
+                                const { val: drawingDisplay, unit: drawingUnit } = skalaPickDisplayUnit(drawingMm);
+                                if (drawingDisplay > 999) continue;
+                                dedupKey = `e:${taskScale}:${realUnit}${realLength}`;
                                 if (seenSkalaKeys.has(dedupKey)) continue;
                                 answer = `${drawingDisplay} ${drawingUnit}`;
-                                problemText = `En detalj är ${realLength}\u00a0mm i verkligheten. Hur lång är den på bilden i skala ${taskScale}?`;
+                                problemText = `En detalj är ${realLength}\u00a0${realUnit} i verkligheten. Hur lång är den på bilden i skala ${taskScale}?`;
                             } else {
-                                // Drawing length → real length
-                                const k = Math.floor(Math.random() * 5) + 1;
-                                const drawingLength = k * scaleFactor;
-                                const realLength = k;
-                                dedupKey = `er:${taskScale}:d${drawingLength}`;
+                                // Drawing length → real length (reverse)
+                                const drawingUnitPool = scaleFactor >= 50 ? ['cm', 'dm'] : scaleFactor >= 10 ? ['mm', 'cm'] : SKALA_UNITS;
+                                const drawingUnit = drawingUnitPool[Math.floor(Math.random() * drawingUnitPool.length)];
+                                const k = Math.floor(Math.random() * 6) + 1;
+                                const drawingMm = k * SKALA_UNIT_TO_MM[drawingUnit];
+                                if (drawingMm % scaleFactor !== 0) continue; // skip non-integer real lengths
+                                const realMm = drawingMm / scaleFactor;
+                                const { val: realDisplay, unit: realUnit } = skalaPickDisplayUnit(realMm);
+                                dedupKey = `er:${taskScale}:${drawingUnit}${k}`;
                                 if (seenSkalaKeys.has(dedupKey)) continue;
-                                answer = `${realLength} mm`;
-                                problemText = `På bilden (skala\u00a0${taskScale}) är en detalj ${drawingLength}\u00a0mm. Hur lång är den i verkligheten?`;
+                                answer = `${realDisplay} ${realUnit}`;
+                                problemText = `På bilden (skala\u00a0${taskScale}) är en detalj ${k}\u00a0${drawingUnit}. Hur lång är den i verkligheten?`;
                             }
                         }
 
@@ -1330,19 +1352,19 @@
                         currentAnswers.push(answer);
                         const taskNum = generated + 1;
                         const div = document.createElement('div');
-                        div.style.cssText = "width:100%;padding-top:14px;padding-bottom:14px;border-bottom:2px solid #e5e7eb;";
+                        div.style.cssText = "width:100%;border-bottom:1px solid #e5e7eb;padding-bottom:4px;";
                         div.innerHTML =
                             `<div style="display:flex;align-items:flex-start;gap:12px;">` +
                                 `<span style="font-size:0.75rem;font-weight:900;color:#9ca3af;flex-shrink:0;min-width:22px;padding-top:3px;">${taskNum}.</span>` +
                                 `<div style="flex:1;min-width:0;">` +
-                                    `<p style="font-family:'Crimson Pro',serif;font-size:1.15rem;font-weight:700;line-height:1.7;margin:0 0 10px 0;">${problemText}</p>` +
-                                    `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">` +
-                                        `<span style="font-size:0.85rem;font-weight:700;color:#6b7280;">Svar:</span>` +
-                                        `<div style="border-bottom:2px solid #111;flex:1;max-width:220px;"></div>` +
+                                    `<p style="font-family:'Crimson Pro',serif;font-size:1.1rem;font-weight:700;line-height:1.6;margin:0 0 6px 0;">${problemText}</p>` +
+                                    `<div style="display:flex;align-items:center;gap:8px;margin-top:6px;margin-bottom:4px;">` +
+                                        `<span style="font-size:0.85rem;font-weight:700;color:#374151;white-space:nowrap;">Svar:</span>` +
+                                        `<div style="border-bottom:2px solid #111;flex:1;max-width:260px;height:18px;"></div>` +
                                     `</div>` +
-                                    `<div style="margin-top:8px;">` +
-                                        `<span style="font-size:0.75rem;font-weight:600;color:#9ca3af;display:block;margin-bottom:4px;">Beräkningar:</span>` +
-                                        `<div style="border:1px solid #d1d5db;border-radius:6px;height:56px;width:100%;"></div>` +
+                                    `<div style="margin-top:5px;">` +
+                                        `<span style="font-size:0.7rem;font-weight:600;color:#9ca3af;display:block;margin-bottom:3px;">Beräkningar:</span>` +
+                                        `<div style="border:1px solid #d1d5db;border-radius:6px;height:62px;width:100%;"></div>` +
                                     `</div>` +
                                 `</div>` +
                             `</div>`;
