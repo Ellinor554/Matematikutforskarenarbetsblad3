@@ -1246,17 +1246,37 @@
                     });
 
                 } else {
-                    // Skala sub-category
+                    // Skala sub-category — single column, max 8–10 tasks
                     const skalaMode = document.getElementById('skala-mode')?.value || 'forminskning';
-                    const skalaScale = document.getElementById('skala-scale')?.value || '1:5';
+                    const skalaScaleSetting = document.getElementById('skala-scale')?.value || 'blanda';
                     const includeReverse = document.getElementById('skala-reverse')?.checked || false;
-                    const [scaleNum, scaleDen] = skalaScale.split(':').map(Number);
-                    applyAdaptiveFlex(container, "padding-left:12px;padding-right:12px;");
-                    const count = Math.floor(Math.random() * 3) + 10;
 
-                    for (let i = 0; i < count; i++) {
+                    // Scale pools for mixing
+                    const FORMINSKNING_SCALES = ['1:2', '1:5', '1:10', '1:20', '1:50', '1:100'];
+                    const FORSTORING_SCALES   = ['2:1', '5:1', '10:1', '20:1', '50:1', '100:1'];
+
+                    // Single-column layout — full page width, spacious
+                    container.className = "";
+                    container.style.cssText = "display:flex;flex-direction:column;width:100%;padding-left:4px;padding-right:4px;";
+
+                    const count = Math.floor(Math.random() * 3) + 8; // 8–10 tasks
+                    const seenSkalaKeys = new Set();
+                    let generated = 0;
+                    let safetyLimit = count * 25;
+
+                    while (generated < count && safetyLimit-- > 0) {
+                        // Pick scale for this task
+                        let taskScale;
+                        if (skalaScaleSetting === 'blanda') {
+                            const pool = skalaMode === 'forminskning' ? FORMINSKNING_SCALES : FORSTORING_SCALES;
+                            taskScale = pool[Math.floor(Math.random() * pool.length)];
+                        } else {
+                            taskScale = skalaScaleSetting;
+                        }
+                        const [scaleNum, scaleDen] = taskScale.split(':').map(Number);
+
                         const isReverse = includeReverse && Math.random() < 0.35;
-                        let problemText, answer;
+                        let problemText, answer, dedupKey;
 
                         if (skalaMode === 'forminskning') {
                             // scale a:b (a<b) → drawing = real * (a/b) = real / (b/a)
@@ -1267,15 +1287,19 @@
                                 const realLength = k * scaleFactor;
                                 const drawingLength = k;
                                 const unit = 'cm';
+                                dedupKey = `f:${taskScale}:r${realLength}`;
+                                if (seenSkalaKeys.has(dedupKey)) continue;
                                 answer = `${drawingLength} ${unit}`;
-                                problemText = `En sträcka är ${realLength}\u00a0${unit} i verkligheten. Hur lång är den på ritningen i skala ${skalaScale}?`;
+                                problemText = `En sträcka är ${realLength}\u00a0${unit} i verkligheten. Hur lång är den på ritningen i skala ${taskScale}?`;
                             } else {
                                 // Drawing length → real length
                                 const drawingLength = Math.floor(Math.random() * 10) + 1;
                                 const realLength = drawingLength * scaleFactor;
                                 const unit = 'cm';
+                                dedupKey = `fr:${taskScale}:d${drawingLength}`;
+                                if (seenSkalaKeys.has(dedupKey)) continue;
                                 answer = `${realLength} ${unit}`;
-                                problemText = `På ritningen (skala\u00a0${skalaScale}) är en sträcka ${drawingLength}\u00a0cm. Hur lång är den i verkligheten?`;
+                                problemText = `På ritningen (skala\u00a0${taskScale}) är en sträcka ${drawingLength}\u00a0cm. Hur lång är den i verkligheten?`;
                             }
                         } else {
                             // Förstoring: scale a:b (a>b=1) → drawing = real * (a/b) = real * a
@@ -1286,23 +1310,44 @@
                                 const drawingLengthMm = realLength * scaleFactor;
                                 const drawingUnit = drawingLengthMm >= 10 ? 'cm' : 'mm';
                                 const drawingDisplay = drawingUnit === 'cm' ? drawingLengthMm / 10 : drawingLengthMm;
+                                dedupKey = `e:${taskScale}:r${realLength}`;
+                                if (seenSkalaKeys.has(dedupKey)) continue;
                                 answer = `${drawingDisplay} ${drawingUnit}`;
-                                problemText = `En detalj är ${realLength}\u00a0mm i verkligheten. Hur lång är den på bilden i skala ${skalaScale}?`;
+                                problemText = `En detalj är ${realLength}\u00a0mm i verkligheten. Hur lång är den på bilden i skala ${taskScale}?`;
                             } else {
                                 // Drawing length → real length
                                 const k = Math.floor(Math.random() * 5) + 1;
                                 const drawingLength = k * scaleFactor;
                                 const realLength = k;
+                                dedupKey = `er:${taskScale}:d${drawingLength}`;
+                                if (seenSkalaKeys.has(dedupKey)) continue;
                                 answer = `${realLength} mm`;
-                                problemText = `På bilden (skala\u00a0${skalaScale}) är en detalj ${drawingLength}\u00a0mm. Hur lång är den i verkligheten?`;
+                                problemText = `På bilden (skala\u00a0${taskScale}) är en detalj ${drawingLength}\u00a0mm. Hur lång är den i verkligheten?`;
                             }
                         }
 
+                        seenSkalaKeys.add(dedupKey);
                         currentAnswers.push(answer);
+                        const taskNum = generated + 1;
                         const div = document.createElement('div');
-                        div.className = "py-5 border-b-2 border-gray-200";
-                        div.innerHTML = `<div class="flex items-start gap-2"><span class="text-[10px] font-bold text-gray-300 mt-1 flex-shrink-0 w-5">${i+1}</span><div class="flex-1 min-w-0"><p class="font-black text-xl leading-snug break-words" style="font-family:'Crimson Pro',serif;">${problemText}</p><div class="mt-3 ml-2 flex items-center gap-2"><span class="text-base font-bold text-gray-500">Svar:</span><div class="border-b-2 border-black" style="width:200px;"></div></div></div></div>`;
+                        div.style.cssText = "width:100%;padding-top:14px;padding-bottom:14px;border-bottom:2px solid #e5e7eb;";
+                        div.innerHTML =
+                            `<div style="display:flex;align-items:flex-start;gap:12px;">` +
+                                `<span style="font-size:0.75rem;font-weight:900;color:#9ca3af;flex-shrink:0;min-width:22px;padding-top:3px;">${taskNum}.</span>` +
+                                `<div style="flex:1;min-width:0;">` +
+                                    `<p style="font-family:'Crimson Pro',serif;font-size:1.15rem;font-weight:700;line-height:1.7;margin:0 0 10px 0;">${problemText}</p>` +
+                                    `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">` +
+                                        `<span style="font-size:0.85rem;font-weight:700;color:#6b7280;">Svar:</span>` +
+                                        `<div style="border-bottom:2px solid #111;flex:1;max-width:220px;"></div>` +
+                                    `</div>` +
+                                    `<div style="margin-top:8px;">` +
+                                        `<span style="font-size:0.75rem;font-weight:600;color:#9ca3af;display:block;margin-bottom:4px;">Beräkningar:</span>` +
+                                        `<div style="border:1px solid #d1d5db;border-radius:6px;height:56px;width:100%;"></div>` +
+                                    `</div>` +
+                                `</div>` +
+                            `</div>`;
                         container.appendChild(div);
+                        generated++;
                     }
                 }
             } else if (currentArea === 'geometri_objekt') {
@@ -1857,10 +1902,13 @@
                     <div>
                         <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Skala</label>
                         <select id="skala-scale" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                            <option value="blanda" selected>Blanda skalor</option>
                             <option value="1:2">1:2</option>
-                            <option value="1:3">1:3</option>
-                            <option value="1:5" selected>1:5</option>
+                            <option value="1:5">1:5</option>
                             <option value="1:10">1:10</option>
+                            <option value="1:20">1:20</option>
+                            <option value="1:50">1:50</option>
+                            <option value="1:100">1:100</option>
                         </select>
                     </div>
                     <div class="flex items-center gap-3 p-3 bg-soft-bg rounded-xl">
@@ -1876,17 +1924,22 @@
             if (!scaleEl) return;
             if (mode === 'forminskning') {
                 scaleEl.innerHTML = `
+                    <option value="blanda" selected>Blanda skalor</option>
                     <option value="1:2">1:2</option>
-                    <option value="1:3">1:3</option>
-                    <option value="1:5" selected>1:5</option>
-                    <option value="1:10">1:10</option>`;
+                    <option value="1:5">1:5</option>
+                    <option value="1:10">1:10</option>
+                    <option value="1:20">1:20</option>
+                    <option value="1:50">1:50</option>
+                    <option value="1:100">1:100</option>`;
             } else {
                 scaleEl.innerHTML = `
+                    <option value="blanda" selected>Blanda skalor</option>
                     <option value="2:1">2:1</option>
-                    <option value="3:1">3:1</option>
-                    <option value="5:1" selected>5:1</option>
-                    <option value="8:1">8:1</option>
-                    <option value="10:1">10:1</option>`;
+                    <option value="5:1">5:1</option>
+                    <option value="10:1">10:1</option>
+                    <option value="20:1">20:1</option>
+                    <option value="50:1">50:1</option>
+                    <option value="100:1">100:1</option>`;
             }
         }
     </script>
