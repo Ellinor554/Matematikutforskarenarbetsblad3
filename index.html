@@ -950,10 +950,15 @@
                         container.appendChild(div);
                     }
                 } else if (sub === 'avrundning') {
+                    // Single-column layout — full page width, no text truncation
+                    container.className = "";
+                    container.style.cssText = "display:flex;flex-direction:column;justify-content:space-between;width:100%;padding-left:4px;padding-right:4px;";
+
                     const roundTarget = precisionVal;
                     const seenAvrund = new Set();
                     const targetNames = { heltal: 'heltal', '1': 'tiondel', '2': 'hundradel', '3': 'tusendel' };
-                    for (let i = 0; i < 20; i++) {
+                    const taskCount = 12; // max 12 tasks for better spacing
+                    for (let i = 0; i < taskCount; i++) {
                         let target, numDecimals, num, rounded, dedupAttempts = 0;
                         do {
                             if (roundTarget === '0') {
@@ -967,20 +972,25 @@
                                 num = parseFloat((Math.random() * 19 + 1).toFixed(numDecimals));
                                 rounded = Math.round(num);
                             } else {
-                                numDecimals = parseInt(target) + 1;
+                                // Ensure at least one extra decimal beyond the rounding target
+                                // e.g. tiondel (1): 2 or 3 decimals; hundradel (2): 3 decimals; tusendel (3): 3 or 4 decimals
+                                const base = parseInt(target);
+                                numDecimals = base + 1 + (Math.random() < 0.5 ? 1 : 0);
                                 num = parseFloat((Math.random() * 19 + 1).toFixed(numDecimals));
-                                rounded = parseFloat(num.toFixed(parseInt(target)));
+                                rounded = parseFloat(num.toFixed(base));
                             }
                             dedupAttempts++;
                         } while (seenAvrund.has(`${num.toFixed(numDecimals)}:${target}`) && dedupAttempts < 100);
                         seenAvrund.add(`${num.toFixed(numDecimals)}:${target}`);
                         const numStr = num.toFixed(numDecimals).replace('.', ',');
-                        const instruction = `Avrunda ${numStr} till närmaste ${targetNames[target]}:`;
                         const ansStr = target === 'heltal' ? String(rounded) : rounded.toFixed(parseInt(target)).replace('.', ',');
                         currentAnswers.push(ansStr);
                         const div = document.createElement('div');
-                        div.className = "flex items-center gap-1 p-2 border-b border-gray-100";
-                        div.innerHTML = `<span class="text-[9px] font-bold text-gray-300 flex-shrink-0" style="width:16px;">${i+1}</span><span class="text-sm font-medium flex-1 truncate">${instruction}</span><span class="border-b border-dotted border-gray-400 flex-shrink-0" style="width:72px;height:20px;"></span>`;
+                        div.style.cssText = "display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid #e5e7eb;";
+                        div.innerHTML =
+                            `<span style="font-size:0.75rem;font-weight:900;color:#9ca3af;flex-shrink:0;min-width:22px;">${i+1}.</span>` +
+                            `<span style="font-family:'Crimson Pro',serif;font-size:1.05rem;font-weight:600;white-space:nowrap;">Avrunda ${numStr} till n\u00e4rmaste ${targetNames[target]}:</span>` +
+                            `<div style="border-bottom:2px solid #111;width:140px;height:18px;flex-shrink:0;"></div>`;
                         container.appendChild(div);
                     }
                 }
