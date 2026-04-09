@@ -567,7 +567,7 @@
                         <div>
                             <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Uppgiftstyp</label>
                             <select id="frac-task-type" onchange="updateBråkSettings(); generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
-                                <option value="visual">Visuell igenkänning (Cirklar/Rektanglar)</option>
+                                <option value="visual">Skriv bråket (Cirklar/Rektanglar)</option>
                                 <option value="addsub">Addition och subtraktion (samma nämnare)</option>
                                 <option value="fracpct">Bråk till procent</option>
                                 <option value="compare">Jämföra bråk</option>
@@ -1369,6 +1369,16 @@
                 // Helper: GCD
                 function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
 
+                // Helper: get checked denominators (falls back to all if none checked)
+                function getCheckedDenominators() {
+                    const all = [2, 3, 4, 5, 6, 8, 10, 12];
+                    const checked = all.filter(d => {
+                        const cb = document.getElementById('frac-den-' + d);
+                        return cb ? cb.checked : true;
+                    });
+                    return checked.length > 0 ? checked : all;
+                }
+
                 if (fracTaskType === 'visual') {
                     // ── VISUAL RECOGNITION (original circles/rectangles) ──
                     const style = document.getElementById('frac-style')?.value || 'circle';
@@ -1376,8 +1386,9 @@
                     const seenBråk = new Set();
                     for (let i = 0; i < 15; i++) {
                         let den, num, dedupAttempts = 0;
+                        const allowedDens = getCheckedDenominators();
                         do {
-                            den = [2, 3, 4, 5, 6, 8, 10][Math.floor(Math.random() * 7)];
+                            den = allowedDens[Math.floor(Math.random() * allowedDens.length)];
                             num = Math.floor(Math.random() * (den - 1)) + 1;
                             dedupAttempts++;
                         } while (seenBråk.has(`${num}/${den}`) && dedupAttempts < 100);
@@ -1393,7 +1404,7 @@
                 } else if (fracTaskType === 'addsub') {
                     // ── ADDITION / SUBTRACTION (same denominator) ──
                     container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px;';
-                    const dens = [2, 3, 4, 5, 6, 8, 10, 12];
+                    const dens = getCheckedDenominators();
                     for (let i = 0; i < 12; i++) {
                         const isAdd = Math.random() < 0.5;
                         const den = dens[Math.floor(Math.random() * dens.length)];
@@ -1456,7 +1467,7 @@
                 } else if (fracTaskType === 'compare') {
                     // ── COMPARING FRACTIONS ──
                     container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px;';
-                    const denList = [2, 3, 4, 5, 6, 8, 10, 12];
+                    const denList = getCheckedDenominators();
                     for (let i = 0; i < 10; i++) {
                         const den1 = denList[Math.floor(Math.random() * denList.length)];
                         const otherDens = denList.filter(d => d !== den1);
@@ -1567,16 +1578,17 @@
                 } else if (fracTaskType === 'triple') {
                     // ── TRIPLE CONNECTION (Fraction / Decimal / Percentage) ──
                     const allTriples = [
-                        {f:'1/2', d:'0,5', p:'50%'}, {f:'1/4', d:'0,25', p:'25%'},
-                        {f:'3/4', d:'0,75', p:'75%'}, {f:'1/5', d:'0,2', p:'20%'},
-                        {f:'2/5', d:'0,4', p:'40%'}, {f:'3/5', d:'0,6', p:'60%'},
-                        {f:'4/5', d:'0,8', p:'80%'}, {f:'1/10', d:'0,1', p:'10%'},
-                        {f:'3/10', d:'0,3', p:'30%'}, {f:'7/10', d:'0,7', p:'70%'},
-                        {f:'1/8', d:'0,125', p:'12,5%'}, {f:'3/8', d:'0,375', p:'37,5%'},
-                        {f:'1/20', d:'0,05', p:'5%'}, {f:'1/100', d:'0,01', p:'1%'},
-                        {f:'1/3', d:'0,333...', p:'33,3%'}, {f:'2/3', d:'0,667...', p:'66,7%'}
+                        {f:'1/2', den:2, d:'0,5', p:'50%'}, {f:'1/4', den:4, d:'0,25', p:'25%'},
+                        {f:'3/4', den:4, d:'0,75', p:'75%'}, {f:'1/5', den:5, d:'0,2', p:'20%'},
+                        {f:'2/5', den:5, d:'0,4', p:'40%'}, {f:'3/5', den:5, d:'0,6', p:'60%'},
+                        {f:'4/5', den:5, d:'0,8', p:'80%'}, {f:'1/10', den:10, d:'0,1', p:'10%'},
+                        {f:'3/10', den:10, d:'0,3', p:'30%'}, {f:'7/10', den:10, d:'0,7', p:'70%'},
+                        {f:'1/8', den:8, d:'0,125', p:'12,5%'}, {f:'3/8', den:8, d:'0,375', p:'37,5%'},
+                        {f:'1/3', den:3, d:'0,333...', p:'33,3%'}, {f:'2/3', den:3, d:'0,667...', p:'66,7%'}
                     ];
-                    const triplePool = [...allTriples];
+                    const checkedDens = getCheckedDenominators();
+                    const filteredTriples = allTriples.filter(t => checkedDens.includes(t.den));
+                    const triplePool = filteredTriples.length > 0 ? [...filteredTriples] : [...allTriples];
                     for (let s = triplePool.length - 1; s > 0; s--) {
                         const j = Math.floor(Math.random() * (s + 1));
                         [triplePool[s], triplePool[j]] = [triplePool[j], triplePool[s]];
@@ -2341,7 +2353,7 @@
             const subSettings = document.getElementById('frac-sub-settings');
 
             const names = {
-                visual:   'Bråk & Procent: Visuell igenkänning',
+                visual:   'Bråk & Procent: Skriv bråket',
                 addsub:   'Bråk & Procent: Addition och subtraktion',
                 fracpct:  'Bråk & Procent: Bråk till procent',
                 compare:  'Bråk & Procent: Jämföra bråk',
@@ -2353,16 +2365,31 @@
             if (settingsTitle) settingsTitle.textContent = 'Inställningar: ' + (names[taskType] || 'Bråk & Procent');
 
             if (subSettings) {
+                let subHTML = '';
                 if (taskType === 'visual') {
-                    subSettings.innerHTML = `
-                        <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Figur</label>
-                        <select id="frac-style" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
-                            <option value="circle">Cirkel</option>
-                            <option value="rect">Rektangel</option>
-                        </select>`;
-                } else {
-                    subSettings.innerHTML = '';
+                    subHTML += `
+                        <div>
+                            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Figur</label>
+                            <select id="frac-style" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                                <option value="circle">Cirkel</option>
+                                <option value="rect">Rektangel</option>
+                            </select>
+                        </div>`;
                 }
+                if (['visual', 'addsub', 'compare', 'triple'].includes(taskType)) {
+                    subHTML += `
+                        <div style="margin-top:12px;">
+                            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:8px;">Val av nämnare</label>
+                            <div class="space-y-2">
+                                ${[2,3,4,5,6,8,10,12].map(d => `
+                                <div class="flex items-center gap-3 p-2 bg-soft-bg rounded-xl">
+                                    <input type="checkbox" id="frac-den-${d}" checked onchange="generateWorksheet()" style="width:20px;height:20px;cursor:pointer;" />
+                                    <label for="frac-den-${d}" class="font-bold text-soft-text cursor-pointer" style="font-size:0.85rem;">Nämnare ${d}</label>
+                                </div>`).join('')}
+                            </div>
+                        </div>`;
+                }
+                subSettings.innerHTML = subHTML;
             }
         }
 
