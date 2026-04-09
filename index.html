@@ -361,9 +361,18 @@
             const facitEl = document.getElementById('facit-page-container');
 
             const headerHtml = `<div style="border-bottom:2px solid #4a4b50;padding-bottom:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;"><div><h2 style="font-size:1.5rem;font-weight:900;color:#4a4b50;font-family:'Crimson Pro',serif;">FACIT \u2013 L\u00c4RARDEL</h2><p style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.2em;font-weight:700;color:#8c8d92;margin-top:4px;">Matematikutforskaren</p></div><span style="font-size:0.6rem;color:#8c8d92;">${today}</span></div>`;
-            const footerHtml = `<div style="margin-top:auto;padding-top:8px;flex-shrink:0;display:flex;justify-content:space-between;font-size:0.5rem;color:#d1d5db;text-transform:uppercase;letter-spacing:0.2em;border-top:1px solid #f3f4f6;"><span>\u00a9 Matematikutforskaren \u2013 Pedagogiskt material</span><span>${today}</span></div>`;
+
+            // Count how many chunks will actually produce content
+            let totalFacitPages = 0;
+            for (let i = 0; i < pages.length; i += PAGES_PER_FACIT) {
+                const chunk = pages.slice(i, i + PAGES_PER_FACIT);
+                if (chunk.some(p => p.answers && p.answers.length > 0)) {
+                    totalFacitPages++;
+                }
+            }
 
             let allPagesHtml = '';
+            let facitPageNum = 0;
             for (let i = 0; i < pages.length; i += PAGES_PER_FACIT) {
                 const chunk = pages.slice(i, i + PAGES_PER_FACIT);
                 let bodyHtml = '';
@@ -376,6 +385,8 @@
                     bodyHtml += `<div style="margin-bottom:16px;"><div style="font-weight:700;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;color:#4a4b50;border-bottom:1px solid #e5e4e0;padding-bottom:4px;margin-bottom:8px;">SIDA ${pageNumber}: ${page.title}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px 12px;">${answerItems}</div></div>`;
                 });
                 if (bodyHtml) {
+                    facitPageNum++;
+                    const footerHtml = `<div style="margin-top:auto;padding-top:8px;flex-shrink:0;display:flex;justify-content:space-between;font-size:0.5rem;color:#d1d5db;text-transform:uppercase;letter-spacing:0.2em;border-top:1px solid #f3f4f6;"><span>\u00a9 Matematikutforskaren \u2013 Pedagogiskt material</span><span>Facit: Sida ${facitPageNum} av ${totalFacitPages}</span><span>${today}</span></div>`;
                     allPagesHtml += `<div class="a4-page">${headerHtml}<div style="flex:1;">${bodyHtml}</div>${footerHtml}</div>`;
                 }
             }
@@ -397,17 +408,19 @@
                         <div class="w-40 border-b border-gray-300 h-5"></div>
                     </div>
                 </div>`;
-            const PAGE_FOOTER = `
+            const makePageFooter = (pageNum, total) => `
                 <div class="absolute bottom-6 left-12 right-12 flex justify-between items-center text-[8px] text-gray-300 uppercase tracking-widest border-t pt-3">
                     <span>© Matematikutforskaren - Pedagogiskt material</span>
+                    <span>Sida ${pageNum} av ${total}</span>
                     <span>${today}</span>
                 </div>`;
 
-            let html = bookletPages.map(page => `
+            const totalBookletPages = bookletPages.length;
+            let html = bookletPages.map((page, i) => `
                 <div class="a4-page">
                     ${PAGE_HEADER.replace('__TITLE__', page.title)}
                     <div class="${page.contentClass}" style="${page.contentStyle ? page.contentStyle + ';' : ''}flex:1;">${page.contentHTML}</div>
-                    ${PAGE_FOOTER}
+                    ${makePageFooter(i + 1, totalBookletPages)}
                 </div>`).join('');
 
             // Draft page (always last)
@@ -426,6 +439,7 @@
                     <div id="content-area"></div>
                     <div class="absolute bottom-6 left-12 right-12 flex justify-between items-center text-[8px] text-gray-300 uppercase tracking-widest border-t pt-3">
                         <span>© Matematikutforskaren - Pedagogiskt material</span>
+                        <span>Sida 1 av 1</span>
                         <span id="page-date">${today}</span>
                     </div>
                 </div>`;
