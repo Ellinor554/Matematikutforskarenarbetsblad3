@@ -255,8 +255,30 @@
             </button>
         </div>
 
+        <!-- HÄFTE-INSTÄLLNINGAR: FÖRSÄTTSBLAD -->
+        <div class="border-t border-soft-border p-4">
+            <h3 class="text-[10px] font-bold text-soft-muted uppercase tracking-widest mb-3">📋 Häfte-inställningar</h3>
+            <p class="text-[10px] font-bold text-soft-muted uppercase tracking-widest mb-2" style="letter-spacing:0.08em;">Försättsblad</p>
+            <div class="flex items-center gap-2 mb-2">
+                <!-- Toggle switch -->
+                <button id="cover-toggle-btn" role="switch" aria-checked="false"
+                    onclick="toggleCoverPage()"
+                    style="position:relative;width:40px;height:22px;border-radius:11px;border:none;cursor:pointer;background:#d1d5db;transition:background 0.2s;flex-shrink:0;padding:0;"
+                    title="Aktivera försättsblad">
+                    <span id="cover-toggle-knob" style="position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:white;transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.25);"></span>
+                </button>
+                <label for="cover-toggle-btn" style="font-size:0.82rem;font-weight:600;color:#4a4b50;cursor:pointer;user-select:none;">Aktivera försättsblad</label>
+            </div>
+            <div id="cover-title-row" style="display:none;">
+                <input type="text" id="cover-title-input" placeholder="Ange titel för häftet…"
+                    oninput="coverPageTitle = this.value; renderPreview();"
+                    class="w-full px-3 bg-soft-bg border border-soft-border rounded-xl"
+                    style="height:36px;font-size:0.82rem;box-sizing:border-box;" />
+            </div>
+        </div>
+
         <!-- BOOKLET SECTION -->
-        <div class="border-t border-soft-border p-4 overflow-y-auto" style="max-height:220px;">
+        <div class="border-t border-soft-border p-4 overflow-y-auto" style="max-height:200px;">
             <h3 class="text-[10px] font-bold text-soft-muted uppercase tracking-widest mb-3">📚 Häfte</h3>
             <div id="booklet-list">
                 <p class="text-[11px] text-soft-muted italic px-1">Inga sidor tillagda ännu.</p>
@@ -307,6 +329,47 @@
         let pageCounter = 0;
         let bookletPrintMode = false;
         let currentAnswers = [];
+        let coverPageEnabled = false;
+        let coverPageTitle = '';
+
+        function toggleCoverPage() {
+            coverPageEnabled = !coverPageEnabled;
+            const btn = document.getElementById('cover-toggle-btn');
+            const knob = document.getElementById('cover-toggle-knob');
+            const row = document.getElementById('cover-title-row');
+            if (btn) {
+                btn.setAttribute('aria-checked', coverPageEnabled ? 'true' : 'false');
+                btn.style.background = coverPageEnabled ? '#4f7c75' : '#d1d5db';
+            }
+            if (knob) knob.style.left = coverPageEnabled ? '21px' : '3px';
+            if (row) row.style.display = coverPageEnabled ? 'block' : 'none';
+            renderPreview();
+        }
+
+        function renderCoverPage() {
+            const today = new Date().toLocaleDateString('sv-SE');
+            const title = (coverPageTitle || '').trim() || 'Mitt Matematikhäfte';
+            return `<div class="a4-page" style="justify-content:space-between;">
+                <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center;padding:0 10mm;">
+                    <p style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.35em;font-weight:700;color:#8c8d92;margin-bottom:18px;">MATEMATIKUTFORSKAREN</p>
+                    <h1 style="font-family:'Crimson Pro',serif;font-size:2.8rem;font-weight:900;color:#4a4b50;line-height:1.15;margin-bottom:32px;">${title}</h1>
+                    <div style="display:flex;flex-direction:column;gap:18px;width:100%;max-width:260px;">
+                        <div style="display:flex;align-items:flex-end;gap:8px;justify-content:flex-start;">
+                            <span style="font-size:0.75rem;font-weight:700;color:#4a4b50;white-space:nowrap;margin-bottom:2px;">Namn:</span>
+                            <div style="flex:1;border-bottom:1.5px solid #b0b0b0;height:18px;"></div>
+                        </div>
+                        <div style="display:flex;align-items:flex-end;gap:8px;justify-content:flex-start;">
+                            <span style="font-size:0.75rem;font-weight:700;color:#4a4b50;white-space:nowrap;margin-bottom:2px;">Datum:</span>
+                            <div style="width:120px;border-bottom:1.5px solid #b0b0b0;height:18px;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.5rem;color:#d1d5db;text-transform:uppercase;letter-spacing:0.2em;border-top:1px solid #f3f4f6;padding-top:12px;flex-shrink:0;">
+                    <span>© Matematikutforskaren – Pedagogiskt material</span>
+                    <span>${today}</span>
+                </div>
+            </div>`;
+        }
 
         function updateBookletCounter() {
             const el = document.getElementById('booklet-counter');
@@ -416,7 +479,9 @@
                 </div>`;
 
             const totalBookletPages = bookletPages.length;
-            let html = bookletPages.map((page, i) => `
+            // Cover page is not counted in worksheet page numbering
+            let html = coverPageEnabled ? renderCoverPage() : '';
+            html += bookletPages.map((page, i) => `
                 <div class="a4-page">
                     ${PAGE_HEADER.replace('__TITLE__', page.title)}
                     <div class="${page.contentClass}" style="${page.contentStyle ? page.contentStyle + ';' : ''}flex:1;">${page.contentHTML}</div>
@@ -2624,7 +2689,7 @@
                 const s = (i * 360 / den) - 90, e = ((i + 1) * 360 / den) - 90;
                 const x1 = center + radius * Math.cos(Math.PI * s / 180), y1 = center + radius * Math.sin(Math.PI * s / 180);
                 const x2 = center + radius * Math.cos(Math.PI * e / 180), y2 = center + radius * Math.sin(Math.PI * e / 180);
-                paths += `<path d="M ${center} ${center} L ${x1} ${y1} A ${radius} ${radius} 0 0 1 ${x2} ${y2} Z" fill="${i < num ? '#f3f4f6' : 'none'}" stroke="black" stroke-width="1" />`;
+                paths += `<path d="M ${center} ${center} L ${x1} ${y1} A ${radius} ${radius} 0 0 1 ${x2} ${y2} Z" fill="${i < num ? '#555555' : 'none'}" stroke="black" stroke-width="1" />`;
             }
             return `<svg width="${size}" height="${size}" viewBox="0 0 100 100">${paths}</svg>`;
         }
@@ -2632,7 +2697,7 @@
         function createFractionRect(den, num, size) {
             let rects = '';
             const totalW = 120, w = totalW / den;
-            for(let i=0; i<den; i++) rects += `<rect x="${i*w}" y="0" width="${w}" height="30" fill="${i < num ? '#f3f4f6' : 'none'}" stroke="black" stroke-width="1" />`;
+            for(let i=0; i<den; i++) rects += `<rect x="${i*w}" y="0" width="${w}" height="30" fill="${i < num ? '#555555' : 'none'}" stroke="black" stroke-width="1" />`;
             return `<svg width="${size}" height="30" viewBox="0 0 ${totalW} 30">${rects}</svg>`;
         }
 
