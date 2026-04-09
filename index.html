@@ -1209,14 +1209,15 @@
                     });
 
                     // SVG layout constants
-                    const W = 760, H = 150;
-                    const LX = 32, RX = W - 32;
+                    const W = 760, H = 160;
+                    const LX = 40, RX = W - 40;
                     const lineLen = RX - LX;
-                    const LINE_Y = 50;
+                    const LINE_Y = 40;
                     const TICK_H = 9;
-                    const LABEL_Y = LINE_Y + TICK_H + 14; // numeric labels below ticks
-                    const BOX_W = 72, BOX_H = 40;              // large boxes for 3-digit numbers
-                    const LABEL_TO_BOX_SPACING = 17;
+                    const GUIDE_FONT = 18;
+                    const LABEL_Y = LINE_Y + TICK_H + GUIDE_FONT + 2; // numeric labels below ticks
+                    const BOX_W = 68, BOX_H = 34;
+                    const LABEL_TO_BOX_SPACING = 24;
                     const BOX_Y = LABEL_Y + LABEL_TO_BOX_SPACING;
 
                     // Tick x-positions
@@ -1225,8 +1226,9 @@
                         tickXs.push(LX + (t / (tickCount - 1)) * lineLen);
                     }
 
-                    // Box centre x-positions (evenly spread)
-                    const boxCentres = [0, 1, 2, 3, 4].map(p => LX + (p / 4) * lineLen);
+                    // Box centre x-positions (evenly spread, with margins so no box is clipped)
+                    const BOX_MARGIN = BOX_W / 2 + 8;
+                    const boxCentres = [0, 1, 2, 3, 4].map(p => BOX_MARGIN + (p / 4) * (W - 2 * BOX_MARGIN));
 
                     let s = '';
 
@@ -1242,7 +1244,7 @@
                         const label = decimal ? parseFloat(v.toFixed(1)) : Math.round(v);
                         s += `<line x1="${tx}" y1="${LINE_Y - TICK_H}" x2="${tx}" y2="${LINE_Y + TICK_H}" stroke="#111" stroke-width="1.5"/>`;
                         if (t === 0 || t === tickCount - 1) {
-                            s += `<text x="${tx}" y="${LABEL_Y}" text-anchor="middle" font-size="11" fill="#222" font-family="Inter,sans-serif">${label}</text>`;
+                            s += `<text x="${tx}" y="${LABEL_Y}" text-anchor="middle" font-size="${GUIDE_FONT}" font-weight="700" fill="#111" font-family="Inter,sans-serif">${label}</text>`;
                         }
                     }
 
@@ -1279,7 +1281,7 @@
 
                 for (let i = 0; i < 6; i++) {
                     const div = document.createElement('div');
-                    div.style.cssText = "width:100%;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;";
+                    div.style.cssText = "width:100%;flex:none;display:flex;flex-direction:column;";
                     div.innerHTML =
                         `<div style="font-size:8px;font-weight:700;color:#bbb;margin-bottom:2px;font-family:'Inter',sans-serif;letter-spacing:0.08em;">UPPGIFT ${i + 1}</div>` +
                         generateNumberLineTask(i);
