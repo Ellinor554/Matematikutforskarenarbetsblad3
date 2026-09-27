@@ -271,7 +271,7 @@
             </div>
             <div id="cover-title-row" style="display:none;">
                 <input type="text" id="cover-title-input" placeholder="Ange titel för häftet…"
-                    oninput="coverPageTitle = this.value; renderPreview();"
+                    oninput="coverPageTitle = this.value; renderPreview(); applyZoom();"
                     class="w-full px-3 bg-soft-bg border border-soft-border rounded-xl"
                     style="height:36px;font-size:0.82rem;box-sizing:border-box;" />
             </div>
@@ -344,6 +344,7 @@
             if (knob) knob.style.left = coverPageEnabled ? '21px' : '3px';
             if (row) row.style.display = coverPageEnabled ? 'block' : 'none';
             renderPreview();
+            applyZoom();
         }
 
         function renderCoverPage() {
@@ -386,6 +387,7 @@
             pageCounter = 0;
             renderBookletSidebar();
             renderPreview();
+            applyZoom();
             updateSettingsUI(currentArea);
             generateWorksheet();
         }
@@ -531,6 +533,8 @@
             const contentArea = document.getElementById('content-area');
             const titleEl = document.getElementById('paper-title');
             if (!contentArea || !titleEl) return;
+            // Don't add error-state pages (e.g. "Välj minst 2 enheter")
+            if (contentArea.children.length === 0) return;
 
             pageCounter++;
             bookletPages.push({
@@ -544,6 +548,7 @@
 
             renderBookletSidebar();
             renderPreview();
+            applyZoom();
             // Re-apply the title and regenerate fresh draft content
             updateSettingsUI(currentArea);
             generateWorksheet();
@@ -553,6 +558,7 @@
             bookletPages = bookletPages.filter(p => p.id !== id);
             renderBookletSidebar();
             renderPreview();
+            applyZoom();
             updateSettingsUI(currentArea);
             generateWorksheet();
         }
@@ -1169,7 +1175,8 @@
                     }
                 } else if (sub === 'brakform') {
                     const seenBrak = new Set();
-                    for (let i = 0; i < 20; i++) {
+                    const brakformMaxTasks = precisionVal === '0' ? 20 : Math.min(20, parseInt(precisionVal) - 1);
+                    for (let i = 0; i < brakformMaxTasks; i++) {
                         let den, num, dedupAttempts = 0;
                         do {
                             if (precisionVal === '0') {
@@ -1533,10 +1540,11 @@
                     // ── COMPARING FRACTIONS ──
                     container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px;';
                     const denList = getCheckedDenominators();
+                    const allDens = [2, 3, 4, 5, 6, 8, 10, 12];
                     for (let i = 0; i < 10; i++) {
                         const den1 = denList[Math.floor(Math.random() * denList.length)];
-                        const otherDens = denList.filter(d => d !== den1);
-                        const den2 = otherDens[Math.floor(Math.random() * otherDens.length)];
+                        const pool2 = (denList.length > 1 ? denList : allDens).filter(d => d !== den1);
+                        const den2 = pool2[Math.floor(Math.random() * pool2.length)];
                         const num1 = Math.floor(Math.random() * (den1 - 1)) + 1;
                         const num2 = Math.floor(Math.random() * (den2 - 1)) + 1;
                         const val1 = num1 / den1, val2 = num2 / den2;
