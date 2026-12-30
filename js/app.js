@@ -1,0 +1,328 @@
+import * as rakning    from './areas/rakning.js';
+import * as decimaltal from './areas/decimaltal.js';
+import * as klockan    from './areas/klockan.js';
+import * as brak       from './areas/brak.js';
+import * as tallinjer  from './areas/tallinjer.js';
+import * as volym      from './areas/volym.js';
+import * as skala      from './areas/skala.js';
+import * as geometri   from './areas/geometri.js';
+import * as koordinater from './areas/koordinater.js';
+
+const areas = {
+    'räkning':        rakning,
+    'decimaltal':     decimaltal,
+    'klockan':        klockan,
+    'bråk':           brak,
+    'tallinjer':      tallinjer,
+    'volym':          volym,
+    'skala':          skala,
+    'geometri_objekt': geometri,
+    'koordinater':    koordinater,
+};
+
+const AREA_CATEGORIES = {
+    'räkning': 'de-fyra', 'tallinjer': 'taluppf', 'klockan': 'tid',
+    'geometri_objekt': 'geometri', 'volym': 'volym-skala', 'skala': 'volym-skala',
+    'bråk': 'brak-dec', 'decimaltal': 'brak-dec', 'koordinater': 'algebra'
+};
+
+// ── State ────────────────────────────────────────────────────────────────────
+let currentArea = 'räkning';
+let bookletPages = [];
+let pageCounter = 0;
+let bookletPrintMode = false;
+let currentAnswers = [];
+let coverPageEnabled = false;
+let coverPageTitle = '';
+
+// ── Category navigation ──────────────────────────────────────────────────────
+function toggleCategory(id) {
+    const items = document.getElementById('cat-' + id);
+    const chev = document.getElementById('chev-' + id);
+    if (!items) return;
+    const isOpen = items.classList.contains('open');
+    items.classList.toggle('open', !isOpen);
+    if (chev) chev.classList.toggle('open', !isOpen);
+}
+
+function openCategory(id) {
+    const items = document.getElementById('cat-' + id);
+    const chev = document.getElementById('chev-' + id);
+    if (items) items.classList.add('open');
+    if (chev) chev.classList.add('open');
+}
+
+// ── Cover page ───────────────────────────────────────────────────────────────
+function toggleCoverPage() {
+    coverPageEnabled = !coverPageEnabled;
+    const btn = document.getElementById('cover-toggle-btn');
+    const knob = document.getElementById('cover-toggle-knob');
+    const row = document.getElementById('cover-title-row');
+    if (btn) { btn.setAttribute('aria-checked', coverPageEnabled ? 'true' : 'false'); btn.style.background = coverPageEnabled ? '#4f7c75' : '#d1d5db'; }
+    if (knob) knob.style.left = coverPageEnabled ? '21px' : '3px';
+    if (row) row.style.display = coverPageEnabled ? 'block' : 'none';
+    renderPreview(); applyZoom();
+}
+
+function renderCoverPage() {
+    const today = new Date().toLocaleDateString('sv-SE');
+    const title = (coverPageTitle || '').trim() || 'Mitt Matematikhäfte';
+    return `<div class="a4-page" style="justify-content:space-between;">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center;padding:0 10mm;">
+            <p style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.35em;font-weight:700;color:#8c8d92;margin-bottom:18px;">MATEMATIKUTFORSKAREN</p>
+            <h1 style="font-family:'Crimson Pro',serif;font-size:2.8rem;font-weight:900;color:#4a4b50;line-height:1.15;margin-bottom:32px;">${title}</h1>
+            <div style="display:flex;flex-direction:column;gap:18px;width:100%;max-width:260px;">
+                <div style="display:flex;align-items:flex-end;gap:8px;justify-content:flex-start;">
+                    <span style="font-size:0.75rem;font-weight:700;color:#4a4b50;white-space:nowrap;margin-bottom:2px;">Namn:</span>
+                    <div style="flex:1;border-bottom:1.5px solid #b0b0b0;height:18px;"></div>
+                </div>
+                <div style="display:flex;align-items:flex-end;gap:8px;justify-content:flex-start;">
+                    <span style="font-size:0.75rem;font-weight:700;color:#4a4b50;white-space:nowrap;margin-bottom:2px;">Datum:</span>
+                    <div style="width:120px;border-bottom:1.5px solid #b0b0b0;height:18px;"></div>
+                </div>
+            </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.5rem;color:#d1d5db;text-transform:uppercase;letter-spacing:0.2em;border-top:1px solid #f3f4f6;padding-top:12px;flex-shrink:0;">
+            <span>© Matematikutforskaren – Pedagogiskt material</span><span>${today}</span>
+        </div>
+    </div>`;
+}
+
+// ── Booklet ──────────────────────────────────────────────────────────────────
+function updateBookletCounter() {
+    const el = document.getElementById('booklet-counter');
+    if (el) { const n = bookletPages.length; el.textContent = `Häfte: ${n} ${n === 1 ? 'sida' : 'sidor'}`; }
+}
+
+function clearBooklet() {
+    if (bookletPages.length === 0) return;
+    if (!confirm('Vill du verkligen rensa alla sidor i häftet?')) return;
+    bookletPages = []; pageCounter = 0;
+    renderBookletSidebar(); renderPreview(); applyZoom();
+    updateSettingsUI(currentArea); generateWorksheet();
+}
+
+function printBooklet() { bookletPrintMode = true; window.print(); }
+
+window.addEventListener('beforeprint', function () {
+    if (bookletPrintMode) document.body.classList.add('printing-booklet');
+    const isSingleFacit = !bookletPrintMode && (document.getElementById('facit-single')?.checked ?? false);
+    const isBookletFacit = bookletPrintMode && (document.getElementById('facit-booklet')?.checked ?? false);
+    if (isSingleFacit) {
+        const titleEl = document.getElementById('paper-title');
+        const title = titleEl ? titleEl.innerText : 'Arbetsblad';
+        updateFacitPage([{ title, answers: currentAnswers }]);
+        document.getElementById('facit-page-container').classList.add('facit-active');
+    } else if (isBookletFacit) {
+        updateFacitPage(bookletPages);
+        document.getElementById('facit-page-container').classList.add('facit-active');
+    }
+});
+
+window.addEventListener('afterprint', function () {
+    document.body.classList.remove('printing-booklet');
+    bookletPrintMode = false;
+    document.getElementById('facit-page-container').classList.remove('facit-active');
+});
+
+function updateFacitPage(pages) {
+    const today = new Date().toLocaleDateString('sv-SE');
+    const PAGES_PER_FACIT = 5;
+    const facitEl = document.getElementById('facit-page-container');
+    const headerHtml = `<div style="border-bottom:2px solid #4a4b50;padding-bottom:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;"><div><h2 style="font-size:1.5rem;font-weight:900;color:#4a4b50;font-family:'Crimson Pro',serif;">FACIT – LÄRARDEL</h2><p style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.2em;font-weight:700;color:#8c8d92;margin-top:4px;">Matematikutforskaren</p></div><span style="font-size:0.6rem;color:#8c8d92;">${today}</span></div>`;
+    let totalFacitPages = 0;
+    for (let i = 0; i < pages.length; i += PAGES_PER_FACIT) {
+        if (pages.slice(i, i + PAGES_PER_FACIT).some(p => p.answers && p.answers.length > 0)) totalFacitPages++;
+    }
+    let allPagesHtml = '', facitPageNum = 0;
+    for (let i = 0; i < pages.length; i += PAGES_PER_FACIT) {
+        const chunk = pages.slice(i, i + PAGES_PER_FACIT);
+        let bodyHtml = '';
+        chunk.forEach(function(page, chunkIndex) {
+            if (!page.answers || page.answers.length === 0) return;
+            const pageNumber = i + chunkIndex + 1;
+            const answerItems = page.answers.map((ans, j) => `<span style="font-size:0.75rem;color:#4a4b50;"><strong>#${j+1}:</strong> ${ans}</span>`).join('');
+            bodyHtml += `<div style="margin-bottom:16px;"><div style="font-weight:700;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;color:#4a4b50;border-bottom:1px solid #e5e4e0;padding-bottom:4px;margin-bottom:8px;">SIDA ${pageNumber}: ${page.title}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px 12px;">${answerItems}</div></div>`;
+        });
+        if (bodyHtml) {
+            facitPageNum++;
+            const footerHtml = `<div style="margin-top:auto;padding-top:8px;flex-shrink:0;display:flex;justify-content:space-between;font-size:0.5rem;color:#d1d5db;text-transform:uppercase;letter-spacing:0.2em;border-top:1px solid #f3f4f6;"><span>© Matematikutforskaren – Pedagogiskt material</span><span>Facit: Sida ${facitPageNum} av ${totalFacitPages}</span><span>${today}</span></div>`;
+            allPagesHtml += `<div class="a4-page">${headerHtml}<div style="flex:1;">${bodyHtml}</div>${footerHtml}</div>`;
+        }
+    }
+    facitEl.innerHTML = allPagesHtml;
+}
+
+// ── Preview ──────────────────────────────────────────────────────────────────
+function renderPreview() {
+    const container = document.getElementById('preview-container');
+    const today = new Date().toLocaleDateString('sv-SE');
+    const PAGE_HEADER = `
+        <div class="flex justify-between items-start border-b-2 border-gray-100 pb-4 mb-6">
+            <div>
+                <h2 class="text-3xl font-black text-gray-800 tracking-tighter" style="font-family: 'Crimson Pro', serif;">__TITLE__</h2>
+                <p class="text-[10px] text-soft-muted uppercase tracking-[0.2em] mt-1 font-bold">Matematikutforskaren</p>
+            </div>
+            <div class="flex items-end gap-2 text-sm text-gray-400">
+                <span class="font-bold uppercase text-[8px] mb-1">Namn:</span>
+                <div class="w-40 border-b border-gray-300 h-5"></div>
+            </div>
+        </div>`;
+    const makePageFooter = (pageNum, total) => `
+        <div class="absolute bottom-6 left-12 right-12 flex justify-between items-center text-[8px] text-gray-300 uppercase tracking-widest border-t pt-3">
+            <span>© Matematikutforskaren - Pedagogiskt material</span>
+            <span>Sida ${pageNum} av ${total}</span>
+            <span>${today}</span>
+        </div>`;
+
+    const totalBookletPages = bookletPages.length;
+    let html = coverPageEnabled ? renderCoverPage() : '';
+    html += bookletPages.map((page, i) => `
+        <div class="a4-page">
+            ${PAGE_HEADER.replace('__TITLE__', page.title)}
+            <div class="${page.contentClass}" style="${page.contentStyle ? page.contentStyle + ';' : ''}flex:1;">${page.contentHTML}</div>
+            ${makePageFooter(i + 1, totalBookletPages)}
+        </div>`).join('');
+
+    html += `
+        <div class="a4-page draft-page">
+            <div class="flex justify-between items-start border-b-2 border-gray-100 pb-4 mb-6">
+                <div>
+                    <h2 id="paper-title" class="text-3xl font-black text-gray-800 tracking-tighter" style="font-family: 'Crimson Pro', serif;">Arbetsblad</h2>
+                    <p class="text-[10px] text-soft-muted uppercase tracking-[0.2em] mt-1 font-bold">Matematikutforskaren</p>
+                </div>
+                <div class="flex items-end gap-2 text-sm text-gray-400">
+                    <span class="font-bold uppercase text-[8px] mb-1">Namn:</span>
+                    <div class="w-40 border-b border-gray-300 h-5"></div>
+                </div>
+            </div>
+            <div id="content-area"></div>
+            <div class="absolute bottom-6 left-12 right-12 flex justify-between items-center text-[8px] text-gray-300 uppercase tracking-widest border-t pt-3">
+                <span>© Matematikutforskaren - Pedagogiskt material</span>
+                <span>Sida 1 av 1</span>
+                <span id="page-date">${today}</span>
+            </div>
+        </div>`;
+
+    container.innerHTML = html;
+}
+
+function renderBookletSidebar() {
+    const list = document.getElementById('booklet-list');
+    if (bookletPages.length === 0) {
+        list.innerHTML = '<p class="text-[11px] text-soft-muted italic px-1">Inga sidor tillagda ännu.</p>';
+        updateBookletCounter(); return;
+    }
+    list.innerHTML = bookletPages.map((page, i) => `
+        <div class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-soft-bg">
+            <span class="text-[12px] text-soft-text truncate">${i + 1}. ${page.title}</span>
+            <button onclick="removeFromBooklet(${page.id})" class="text-gray-300 hover:text-red-400 transition text-sm ml-2 flex-shrink-0" title="Ta bort">✕</button>
+        </div>`).join('');
+    updateBookletCounter();
+}
+
+function addToBooklet() {
+    const contentArea = document.getElementById('content-area');
+    const titleEl = document.getElementById('paper-title');
+    if (!contentArea || !titleEl || contentArea.children.length === 0) return;
+    pageCounter++;
+    bookletPages.push({
+        id: pageCounter, title: titleEl.innerText,
+        contentClass: contentArea.className, contentStyle: contentArea.style.cssText,
+        contentHTML: contentArea.innerHTML, answers: currentAnswers.slice()
+    });
+    renderBookletSidebar(); renderPreview(); applyZoom();
+    updateSettingsUI(currentArea); generateWorksheet();
+}
+
+function removeFromBooklet(id) {
+    bookletPages = bookletPages.filter(p => p.id !== id);
+    renderBookletSidebar(); renderPreview(); applyZoom();
+    updateSettingsUI(currentArea); generateWorksheet();
+}
+
+// ── Area switching ───────────────────────────────────────────────────────────
+function setArea(area) {
+    currentArea = area;
+    if (AREA_CATEGORIES[area]) openCategory(AREA_CATEGORIES[area]);
+    document.querySelectorAll('.area-btn').forEach(btn => {
+        btn.classList.remove('bg-soft-bg', 'font-semibold', 'border-l-4', 'border-soft-green');
+    });
+    const activeBtn = document.getElementById('btn-' + area);
+    if (activeBtn) activeBtn.classList.add('bg-soft-bg', 'font-semibold', 'border-l-4', 'border-soft-green');
+    updateSettingsUI(area);
+    generateWorksheet();
+}
+
+function updateSettingsUI(area) {
+    const settingsEl = document.getElementById('area-settings');
+    const settingsTitle = document.getElementById('settings-title');
+    if (settingsTitle) settingsTitle.textContent = 'Inställningar';
+    settingsEl.innerHTML = areas[area]?.settings() || '';
+    areas[area]?.initSettings?.();
+}
+
+function generateWorksheet() {
+    const container = document.getElementById('content-area');
+    if (!container) return;
+    container.innerHTML = '';
+    currentAnswers = [];
+    areas[currentArea]?.generate(container, currentAnswers);
+}
+
+// ── Zoom ─────────────────────────────────────────────────────────────────────
+let zoomLevel = 1.0;
+const BASE_SCALE = 0.82;
+const MIN_ZOOM = 0.5, MAX_ZOOM = 2.0;
+const zoomContainer = document.getElementById('preview-container');
+zoomContainer.style.transformOrigin = 'top center';
+
+function roundToOneDecimal(n) { return Math.round(n * 10) / 10; }
+
+function applyZoom() {
+    const cssScale = BASE_SCALE * zoomLevel;
+    zoomContainer.style.transform = `scale(${cssScale})`;
+    const h = zoomContainer.offsetHeight, w = zoomContainer.offsetWidth;
+    zoomContainer.style.marginBottom = `${h * (cssScale - 1)}px`;
+    zoomContainer.style.marginRight = `${(w * (cssScale - 1)) / 2}px`;
+    document.getElementById('zoom-label').textContent = Math.round(zoomLevel * 100) + '%';
+}
+
+function adjustZoom(delta) {
+    zoomLevel = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, roundToOneDecimal(zoomLevel + delta)));
+    applyZoom();
+}
+
+function resetZoom() { zoomLevel = 1.0; applyZoom(); }
+
+document.querySelector('.print-container').addEventListener('wheel', function(e) {
+    if (e.ctrlKey) { e.preventDefault(); adjustZoom(e.deltaY < 0 ? 0.1 : -0.1); }
+}, { passive: false });
+
+// ── Expose globals for HTML event handlers ───────────────────────────────────
+window.toggleCategory          = toggleCategory;
+window.setArea                 = setArea;
+window.generateWorksheet       = generateWorksheet;
+window.addToBooklet            = addToBooklet;
+window.removeFromBooklet       = removeFromBooklet;
+window.clearBooklet            = clearBooklet;
+window.printBooklet            = printBooklet;
+window.toggleCoverPage         = toggleCoverPage;
+window.adjustZoom              = adjustZoom;
+window.resetZoom               = resetZoom;
+// Area-specific callbacks used in dynamically injected settings HTML
+window.updateOpSettings        = rakning.updateOpSettings;
+window.updateMaxForDigits      = rakning.updateMaxForDigits;
+window.toggleDecimalsSettings  = rakning.toggleDecimalsSettings;
+window.updateDecimaltalSettings = decimaltal.updateDecimaltalSettings;
+window.updateBråkSettings      = brak.updateBråkSettings;
+window.updateVolymSettings     = volym.updateVolymSettings;
+window.updateSkalaSettings     = skala.updateSkalaSettings;
+window.updateSkalaScales       = skala.updateSkalaScales;
+window.updateGeometriSettings  = geometri.updateGeometriSettings;
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+renderPreview();
+setArea('räkning');
+updateBookletCounter();
+applyZoom();
