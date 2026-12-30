@@ -184,6 +184,20 @@
             font-size: 0.85rem !important;
             margin-bottom: 0 !important;
         }
+        .cat-group { margin-bottom: 2px; }
+        .category-header {
+            width: 100%; display: flex; align-items: center; justify-content: space-between;
+            padding: 8px 12px; background: none; border: none; cursor: pointer;
+            font-size: 0.78rem; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 0.06em; color: #4a4b50; border-radius: 10px;
+            transition: background 0.15s; text-align: left; gap: 6px;
+        }
+        .category-header:hover { background: #f4f3ef; }
+        .category-items { overflow: hidden; max-height: 0; transition: max-height 0.3s ease; }
+        .category-items.open { max-height: 500px; }
+        .cat-chevron { transition: transform 0.2s; font-size: 0.65rem; color: #8c8d92; flex-shrink: 0; }
+        .cat-chevron.open { transform: rotate(180deg); }
+
         .facit-page { display: none !important; }
         @media print {
             .facit-page.facit-active {
@@ -224,35 +238,80 @@
             </div>
         </div>
         
-        <div class="flex-1 overflow-y-auto p-2 space-y-0.5">
+        <div class="flex-1 overflow-y-auto p-2">
             <h3 class="text-[10px] font-bold text-soft-muted uppercase px-3 py-2 tracking-widest">Välj område</h3>
-            <button onclick="setArea('räkning')" id="btn-räkning" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
-                Uppställning
-            </button>
-            <button onclick="setArea('decimaltal')" id="btn-decimaltal" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
-                Decimaltal
-            </button>
-            <button onclick="setArea('klockan')" id="btn-klockan" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
-                Klockan
-            </button>
-            <button onclick="setArea('bråk')" id="btn-bråk" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
-                Bråk & Procent
-            </button>
-            <button onclick="setArea('tallinjer')" id="btn-tallinjer" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
-                Tallinjer
-            </button>
-            <button onclick="setArea('volym')" id="btn-volym" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
-                Volym
-            </button>
-            <button onclick="setArea('skala')" id="btn-skala" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
-                Skala & Längd
-            </button>
-            <button onclick="setArea('geometri_objekt')" id="btn-geometri_objekt" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
-                Geometri
-            </button>
-            <button onclick="setArea('koordinater')" id="btn-koordinater" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold">
-                Koordinatsystem
-            </button>
+
+            <div class="cat-group">
+                <button class="category-header" onclick="toggleCategory('taluppf')">
+                    <span>Taluppfattning</span>
+                    <span class="cat-chevron" id="chev-taluppf">▾</span>
+                </button>
+                <div class="category-items" id="cat-taluppf">
+                    <button onclick="setArea('tallinjer')" id="btn-tallinjer" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold" style="padding-left:1.5rem;">Tallinjer</button>
+                </div>
+            </div>
+
+            <div class="cat-group">
+                <button class="category-header" onclick="toggleCategory('tid')">
+                    <span>Tid och statistik</span>
+                    <span class="cat-chevron" id="chev-tid">▾</span>
+                </button>
+                <div class="category-items" id="cat-tid">
+                    <button onclick="setArea('klockan')" id="btn-klockan" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold" style="padding-left:1.5rem;">Klockan</button>
+                </div>
+            </div>
+
+            <div class="cat-group">
+                <button class="category-header" onclick="toggleCategory('de-fyra')">
+                    <span>De fyra räknesätten</span>
+                    <span class="cat-chevron" id="chev-de-fyra">▾</span>
+                </button>
+                <div class="category-items" id="cat-de-fyra">
+                    <button onclick="setArea('räkning')" id="btn-räkning" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold" style="padding-left:1.5rem;">Uppställning</button>
+                </div>
+            </div>
+
+            <div class="cat-group">
+                <button class="category-header" onclick="toggleCategory('geometri')">
+                    <span>Geometri</span>
+                    <span class="cat-chevron" id="chev-geometri">▾</span>
+                </button>
+                <div class="category-items" id="cat-geometri">
+                    <button onclick="setArea('geometri_objekt')" id="btn-geometri_objekt" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold" style="padding-left:1.5rem;">Geometri</button>
+                </div>
+            </div>
+
+            <div class="cat-group">
+                <button class="category-header" onclick="toggleCategory('volym-skala')">
+                    <span>Volym, vikt, skala och längd</span>
+                    <span class="cat-chevron" id="chev-volym-skala">▾</span>
+                </button>
+                <div class="category-items" id="cat-volym-skala">
+                    <button onclick="setArea('volym')" id="btn-volym" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold" style="padding-left:1.5rem;">Volym</button>
+                    <button onclick="setArea('skala')" id="btn-skala" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold" style="padding-left:1.5rem;">Skala & Längd</button>
+                </div>
+            </div>
+
+            <div class="cat-group">
+                <button class="category-header" onclick="toggleCategory('brak-dec')">
+                    <span>Bråk, decimaltal och procent</span>
+                    <span class="cat-chevron" id="chev-brak-dec">▾</span>
+                </button>
+                <div class="category-items" id="cat-brak-dec">
+                    <button onclick="setArea('bråk')" id="btn-bråk" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold" style="padding-left:1.5rem;">Bråk & Procent</button>
+                    <button onclick="setArea('decimaltal')" id="btn-decimaltal" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold" style="padding-left:1.5rem;">Decimaltal</button>
+                </div>
+            </div>
+
+            <div class="cat-group">
+                <button class="category-header" onclick="toggleCategory('algebra')">
+                    <span>Algebra och matematiska samband</span>
+                    <span class="cat-chevron" id="chev-algebra">▾</span>
+                </button>
+                <div class="category-items" id="cat-algebra">
+                    <button onclick="setArea('koordinater')" id="btn-koordinater" class="area-btn w-full text-left rounded-xl hover:bg-soft-bg transition font-semibold" style="padding-left:1.5rem;">Koordinatsystem</button>
+                </div>
+            </div>
         </div>
 
         <!-- HÄFTE-INSTÄLLNINGAR: FÖRSÄTTSBLAD -->
@@ -324,6 +383,34 @@
     </div>
 
     <script>
+        const AREA_CATEGORIES = {
+            'räkning': 'de-fyra',
+            'tallinjer': 'taluppf',
+            'klockan': 'tid',
+            'geometri_objekt': 'geometri',
+            'volym': 'volym-skala',
+            'skala': 'volym-skala',
+            'bråk': 'brak-dec',
+            'decimaltal': 'brak-dec',
+            'koordinater': 'algebra'
+        };
+
+        function toggleCategory(id) {
+            const items = document.getElementById('cat-' + id);
+            const chev = document.getElementById('chev-' + id);
+            if (!items) return;
+            const isOpen = items.classList.contains('open');
+            items.classList.toggle('open', !isOpen);
+            if (chev) chev.classList.toggle('open', !isOpen);
+        }
+
+        function openCategory(id) {
+            const items = document.getElementById('cat-' + id);
+            const chev = document.getElementById('chev-' + id);
+            if (items) items.classList.add('open');
+            if (chev) chev.classList.add('open');
+        }
+
         let currentArea = 'räkning';
         let bookletPages = [];
         let pageCounter = 0;
@@ -565,6 +652,7 @@
 
         function setArea(area) {
             currentArea = area;
+            if (AREA_CATEGORIES[area]) openCategory(AREA_CATEGORIES[area]);
             document.querySelectorAll('.area-btn').forEach(btn => {
                 btn.classList.remove('bg-soft-bg', 'font-semibold', 'border-l-4', 'border-soft-green');
             });
