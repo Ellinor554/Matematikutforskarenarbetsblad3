@@ -23,7 +23,7 @@ export function updateSkalaSettings() {
 
     if (category === 'langdomvandling') {
         if (titleEl) titleEl.innerText = 'Skala & Längd';
-        if (settingsTitle) settingsTitle.textContent = 'Inställningar: Längdomvandling';
+        if (settingsTitle) settingsTitle.textContent = 'Längdomvandling';
         const units = ['mil', 'km', 'm', 'dm', 'cm', 'mm'];
         subSettings.innerHTML = `
             <div>
@@ -53,7 +53,7 @@ export function updateSkalaSettings() {
             </div>`;
     } else {
         if (titleEl) titleEl.innerText = 'Skala';
-        if (settingsTitle) settingsTitle.textContent = 'Inställningar: Skala';
+        if (settingsTitle) settingsTitle.textContent = 'Skala';
         subSettings.innerHTML = `
             <div>
                 <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Typ</label>

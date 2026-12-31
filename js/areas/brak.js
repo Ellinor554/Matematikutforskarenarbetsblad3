@@ -31,7 +31,7 @@ export function updateBråkSettings() {
         triple: 'Bråk & Procent: Trippelkopplingen'
     };
     if (title) title.innerText = names[taskType] || 'Bråk & Procent';
-    if (settingsTitle) settingsTitle.textContent = 'Inställningar: ' + (names[taskType] || 'Bråk & Procent');
+    if (settingsTitle) settingsTitle.textContent = (names[taskType] || 'Bråk & Procent');
     if (!subSettings) return;
     let subHTML = '';
     if (taskType === 'visual') {

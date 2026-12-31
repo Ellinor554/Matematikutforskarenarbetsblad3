@@ -20,6 +20,12 @@ const areas = {
     'koordinater':    koordinater,
 };
 
+const AREA_NAMES = {
+    'räkning': 'Uppställning', 'decimaltal': 'Decimaltal', 'klockan': 'Klockan',
+    'bråk': 'Bråk och procent', 'tallinjer': 'Tallinjer', 'volym': 'Volym',
+    'skala': 'Skala och längd', 'geometri_objekt': 'Geometri', 'koordinater': 'Koordinatsystem'
+};
+
 const AREA_CATEGORIES = {
     'räkning': 'de-fyra', 'tallinjer': 'taluppf', 'klockan': 'tid',
     'geometri_objekt': 'geometri', 'volym': 'volym-skala', 'skala': 'volym-skala',
@@ -58,8 +64,8 @@ function toggleCoverPage() {
     const btn = document.getElementById('cover-toggle-btn');
     const knob = document.getElementById('cover-toggle-knob');
     const row = document.getElementById('cover-title-row');
-    if (btn) { btn.setAttribute('aria-checked', coverPageEnabled ? 'true' : 'false'); btn.style.background = coverPageEnabled ? '#4f7c75' : '#d1d5db'; }
-    if (knob) knob.style.left = coverPageEnabled ? '21px' : '3px';
+    if (btn) { btn.setAttribute('aria-checked', coverPageEnabled ? 'true' : 'false'); btn.style.background = coverPageEnabled ? '#c4a46b' : 'rgba(255,255,255,0.12)'; }
+    if (knob) { knob.style.left = coverPageEnabled ? '19px' : '3px'; knob.style.background = coverPageEnabled ? 'white' : 'rgba(240,237,230,0.5)'; }
     if (row) row.style.display = coverPageEnabled ? 'block' : 'none';
     renderPreview(); applyZoom();
 }
@@ -210,13 +216,18 @@ function renderPreview() {
 function renderBookletSidebar() {
     const list = document.getElementById('booklet-list');
     if (bookletPages.length === 0) {
-        list.innerHTML = '<p class="text-[11px] text-soft-muted italic px-1">Inga sidor tillagda ännu.</p>';
+        list.innerHTML = '<p style="font-size:0.75rem;color:rgba(240,237,230,0.3);font-style:italic;padding:2px 4px;">Inga sidor tillagda.</p>';
         updateBookletCounter(); return;
     }
     list.innerHTML = bookletPages.map((page, i) => `
-        <div class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-soft-bg">
-            <span class="text-[12px] text-soft-text truncate">${i + 1}. ${page.title}</span>
-            <button onclick="removeFromBooklet(${page.id})" class="text-gray-300 hover:text-red-400 transition text-sm ml-2 flex-shrink-0" title="Ta bort">✕</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:5px 4px;border-radius:5px;"
+             onmouseover="this.style.background='rgba(255,255,255,0.06)'"
+             onmouseout="this.style.background='transparent'">
+            <span style="font-size:0.75rem;color:rgba(240,237,230,0.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${i + 1}. ${page.title}</span>
+            <button onclick="removeFromBooklet(${page.id})"
+                    style="border:none;background:transparent;cursor:pointer;color:rgba(240,237,230,0.25);font-size:0.72rem;margin-left:6px;flex-shrink:0;padding:0;line-height:1;"
+                    onmouseover="this.style.color='#e57373'" onmouseout="this.style.color='rgba(240,237,230,0.25)'"
+                    title="Ta bort">&#x2715;</button>
         </div>`).join('');
     updateBookletCounter();
 }
@@ -245,11 +256,9 @@ function removeFromBooklet(id) {
 function setArea(area) {
     currentArea = area;
     if (AREA_CATEGORIES[area]) openCategory(AREA_CATEGORIES[area]);
-    document.querySelectorAll('.area-btn').forEach(btn => {
-        btn.classList.remove('bg-soft-bg', 'font-semibold', 'border-l-4', 'border-soft-green');
-    });
+    document.querySelectorAll('.area-btn').forEach(btn => btn.classList.remove('area-active'));
     const activeBtn = document.getElementById('btn-' + area);
-    if (activeBtn) activeBtn.classList.add('bg-soft-bg', 'font-semibold', 'border-l-4', 'border-soft-green');
+    if (activeBtn) activeBtn.classList.add('area-active');
     updateSettingsUI(area);
     generateWorksheet();
 }
@@ -257,7 +266,7 @@ function setArea(area) {
 function updateSettingsUI(area) {
     const settingsEl = document.getElementById('area-settings');
     const settingsTitle = document.getElementById('settings-title');
-    if (settingsTitle) settingsTitle.textContent = 'Inställningar';
+    if (settingsTitle) settingsTitle.textContent = AREA_NAMES[area] || area;
     settingsEl.innerHTML = areas[area]?.settings() || '';
     areas[area]?.initSettings?.();
 }

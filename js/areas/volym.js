@@ -25,7 +25,7 @@ export function updateVolymSettings() {
 
     if (cat === 'omvandling') {
         if (titleEl) titleEl.innerText = 'Volym: Volymomvandling';
-        if (settingsTitle) settingsTitle.textContent = 'Inställningar: Volymomvandling';
+        if (settingsTitle) settingsTitle.textContent = 'Volymomvandling';
         sub.innerHTML = `<div>
             <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Enheter (välj minst 2)</label>
             <div class="space-y-1">
@@ -38,7 +38,7 @@ export function updateVolymSettings() {
         </div>`;
     } else {
         if (titleEl) titleEl.innerText = 'Volym: Beräkna Volym';
-        if (settingsTitle) settingsTitle.textContent = 'Inställningar: Beräkna Volym';
+        if (settingsTitle) settingsTitle.textContent = 'Beräkna Volym';
         sub.innerHTML = `<div>
             <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">3D-figurer</label>
             <div class="space-y-1">

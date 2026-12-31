@@ -39,7 +39,7 @@ export function updateDecimaltalSettings() {
         brakform: 'Decimaltal: Bråkform', avrundning: 'Decimaltal: Avrundning'
     };
     if (title) title.innerText = names[sub] || 'Decimaltal';
-    if (settingsTitle) settingsTitle.textContent = 'Inställningar: ' + (names[sub] || 'Decimaltal');
+    if (settingsTitle) settingsTitle.textContent = (names[sub] || 'Decimaltal');
 
     if (sub === 'brakform') {
         if (precisionLabel) precisionLabel.textContent = 'Nämnare';
