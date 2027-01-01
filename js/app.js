@@ -56,7 +56,7 @@ const MAX_TASKS_PER_PAGE = 20;
 
 const AREA_DEFAULT_COUNTS = {
     'räkning': 12, 'decimaltal': 12, 'bråk': 8, 'tallinjer': 6,
-    'volym': 6, 'skala': 4, 'geometri_objekt': 6, 'klockan': 4, 'koordinater': 2, 'algebra': 8, 'huvudräkning': 20,
+    'volym': 6, 'skala': 4, 'geometri_objekt': 6, 'klockan': 4, 'koordinater': 2, 'algebra': 8, 'huvudräkning': 30,
 };
 
 // ── Category navigation ──────────────────────────────────────────────────────

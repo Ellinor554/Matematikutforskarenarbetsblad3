@@ -37,13 +37,12 @@ export function initSettings() {
     const title = document.getElementById('paper-title');
     if (title) title.innerText = 'Huvudräkning';
     const countInput = document.getElementById('task-count-input');
-    if (countInput) countInput.value = 20;
-    if (window.setTaskCount) window.setTaskCount(20);
+    if (countInput) countInput.value = 30;
+    if (window.setTaskCount) window.setTaskCount(30);
 }
 
 export function generate(container, answers, count) {
     container.className = '';
-    container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:0;';
 
     const hasAdd = document.getElementById('hr-add')?.checked ?? true;
     const hasSub = document.getElementById('hr-sub')?.checked ?? true;
@@ -132,7 +131,8 @@ export function generate(container, answers, count) {
     if (ops.length === 0) ops.push(makeAdd);
 
     const seen = new Set();
-    const n = count || 20;
+    const n = count || 30;
+    container.style.cssText = `display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:repeat(${Math.ceil(n/3)},auto);grid-auto-flow:column;gap:0;`;
 
     for (let i = 0; i < n; i++) {
         let task;
