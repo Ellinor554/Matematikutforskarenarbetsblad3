@@ -230,12 +230,12 @@ function updateBookletCounter() {
 }
 
 function clearBooklet() {
-    if (bookletPages.length === 0) return;
-    if (!confirm('Rensa häftet? Det sparas automatiskt i Mina häften.')) return;
-    archiveCurrentBooklet();
-    bookletPages = []; pageCounter = 0;
+    if (bookletPages.length === 0 && draftSections.length === 0) return;
+    if (!confirm('Rensa allt? Häftet sparas automatiskt i Mina häften.')) return;
+    if (bookletPages.length > 0) archiveCurrentBooklet();
+    bookletPages = []; pageCounter = 0; draftSections = [];
     localStorage.removeItem('mk_draft');
-    renderBookletSidebar(); renderPreview(); applyZoom();
+    renderBookletSidebar(); renderPreview(); updateBookletCounter(); updateSectionBtn(); applyZoom();
     updateSettingsUI(currentArea); generateWorksheet();
 }
 
