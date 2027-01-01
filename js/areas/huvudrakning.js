@@ -144,7 +144,7 @@ export function generate(container, answers, count) {
         answers.push(String(task.ans));
 
         const div = document.createElement('div');
-        div.style.cssText = 'display:flex;align-items:center;gap:8px;padding:9px 8px;border-bottom:1px solid #ede9e3;';
+        div.style.cssText = 'display:flex;align-items:center;gap:8px;padding:9px 8px;';
         div.innerHTML =
             `<span style="font-size:0.8rem;font-weight:700;color:#9ca3af;flex-shrink:0;min-width:20px;">${i + 1}.</span>` +
             `<span style="font-family:'Crimson Pro',serif;font-size:1.1rem;color:#1c2219;white-space:nowrap;">${task.expr} =</span>` +
