@@ -95,9 +95,9 @@ export function generate(container, answers, count) {
             div.className = 'flex flex-col items-center';
             div.style.cssText = 'gap:4px;padding:4px 2px;';
             div.innerHTML = makeClockSVG(h, m, true, 75) +
-                '<div style="display:flex;flex-direction:column;gap:3px;width:100%;max-width:90px;margin-top:14px;">' +
-                '<div style="display:flex;align-items:center;gap:3px;font-size:8.5px;"><span style="white-space:nowrap;font-weight:700;color:#444;">Fm:</span><div style="flex:1;border-bottom:1.5px solid #999;min-width:30px;"></div></div>' +
-                '<div style="display:flex;align-items:center;gap:3px;font-size:8.5px;"><span style="white-space:nowrap;font-weight:700;color:#444;">Em:</span><div style="flex:1;border-bottom:1.5px solid #999;min-width:30px;"></div></div></div>';
+                '<div style="display:flex;flex-direction:column;gap:7px;width:100%;margin-top:10px;">' +
+                '<div style="display:flex;align-items:center;gap:5px;font-size:9px;"><span style="white-space:nowrap;font-weight:700;color:#444;">Fm:</span><div style="flex:1;border-bottom:1.5px solid #999;height:16px;"></div></div>' +
+                '<div style="display:flex;align-items:center;gap:5px;font-size:9px;"><span style="white-space:nowrap;font-weight:700;color:#444;">Em:</span><div style="flex:1;border-bottom:1.5px solid #999;height:16px;"></div></div></div>';
             container.appendChild(div);
         }
     } else if (mode === 'analog-draw') {
