@@ -7,6 +7,7 @@ import * as volym      from './areas/volym.js';
 import * as skala      from './areas/skala.js';
 import * as geometri   from './areas/geometri.js';
 import * as koordinater from './areas/koordinater.js';
+import * as algebra     from './areas/algebra.js';
 
 const areas = {
     'räkning':        rakning,
@@ -18,18 +19,21 @@ const areas = {
     'skala':          skala,
     'geometri_objekt': geometri,
     'koordinater':    koordinater,
+    'algebra':        algebra,
 };
 
 const AREA_NAMES = {
     'räkning': 'Uppställning', 'decimaltal': 'Decimaltal', 'klockan': 'Klockan',
     'bråk': 'Bråk och procent', 'tallinjer': 'Tallinjer', 'volym': 'Volym',
-    'skala': 'Skala och längd', 'geometri_objekt': 'Geometri', 'koordinater': 'Koordinatsystem'
+    'skala': 'Skala och längd', 'geometri_objekt': 'Geometri', 'koordinater': 'Koordinatsystem',
+    'algebra': 'Algebra',
 };
 
 const AREA_CATEGORIES = {
     'räkning': 'de-fyra', 'tallinjer': 'taluppf', 'klockan': 'tid',
     'geometri_objekt': 'geometri', 'volym': 'volym-skala', 'skala': 'volym-skala',
-    'bråk': 'brak-dec', 'decimaltal': 'brak-dec', 'koordinater': 'algebra'
+    'bråk': 'brak-dec', 'decimaltal': 'brak-dec', 'koordinater': 'algebra',
+    'algebra': 'algebra'
 };
 
 // ── State ────────────────────────────────────────────────────────────────────
@@ -48,7 +52,7 @@ const MAX_TASKS_PER_PAGE = 20;
 
 const AREA_DEFAULT_COUNTS = {
     'räkning': 12, 'decimaltal': 12, 'bråk': 8, 'tallinjer': 6,
-    'volym': 6, 'skala': 4, 'geometri_objekt': 6, 'klockan': 4, 'koordinater': 2,
+    'volym': 6, 'skala': 4, 'geometri_objekt': 6, 'klockan': 4, 'koordinater': 2, 'algebra': 8,
 };
 
 // ── Category navigation ──────────────────────────────────────────────────────
@@ -451,7 +455,7 @@ function addSectionToDraft() {
     if (tmp.style.gridAutoRows === '1fr') tmp.style.gridAutoRows = 'auto';
     const section = {
         id: Date.now(),
-        title: AREA_NAMES[currentArea] || currentArea,
+        title: areas[currentArea]?.getTitle?.() || AREA_NAMES[currentArea] || currentArea,
         contentClass: tmp.className,
         contentStyle: tmp.style.cssText,
         contentHTML: tmp.innerHTML,
@@ -620,6 +624,7 @@ window.updateVolymSettings     = volym.updateVolymSettings;
 window.updateSkalaSettings     = skala.updateSkalaSettings;
 window.updateSkalaScales       = skala.updateSkalaScales;
 window.updateGeometriSettings  = geometri.updateGeometriSettings;
+window.updateAlgebraSettings   = algebra.updateAlgebraSettings;
 
 // ── Init ─────────────────────────────────────────────────────────────────────
 loadSavedBooklets();
