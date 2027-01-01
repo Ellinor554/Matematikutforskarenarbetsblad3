@@ -78,7 +78,7 @@ function pickClockTime(seen, allowedMins) {
     return { h, m };
 }
 
-export function generate(container, answers) {
+export function generate(container, answers, count) {
     const mode = document.getElementById('clock-mode')?.value || 'analog-write';
     const difficulty = document.getElementById('clock-difficulty')?.value || 'five';
     const minutesByDifficulty = { half: [0, 30], quarter: [0, 15, 30, 45], five: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55] };
@@ -87,7 +87,7 @@ export function generate(container, answers) {
 
     if (mode === 'analog-write') {
         applyAdaptiveGrid(container, 4);
-        for (let i = 0; i < 12; i++) {
+        for (let i = 0; i < (count || 12); i++) {
             const { h, m } = pickClockTime(seenTimes, allowedMins);
             const mStr = m < 10 ? '0' + m : m;
             answers.push(h + ':' + mStr + ' (fm) / ' + (h + 12) + ':' + mStr + ' (em)');
@@ -102,7 +102,7 @@ export function generate(container, answers) {
         }
     } else if (mode === 'analog-draw') {
         applyAdaptiveGrid(container, 4);
-        for (let i = 0; i < 12; i++) {
+        for (let i = 0; i < (count || 12); i++) {
             const { h, m } = pickClockTime(seenTimes, allowedMins);
             const mStr = m < 10 ? '0' + m : m;
             answers.push(h + ':' + mStr);
@@ -114,7 +114,7 @@ export function generate(container, answers) {
         }
     } else if (mode === 'digital') {
         applyAdaptiveGrid(container, 2);
-        for (let i = 0; i < 12; i++) {
+        for (let i = 0; i < (count || 12); i++) {
             const { h, m } = pickClockTime(seenTimes, allowedMins);
             const mStr = m < 10 ? '0' + m : m;
             const hStr = h < 10 ? '0' + h : String(h);
@@ -137,7 +137,7 @@ export function generate(container, answers) {
     } else if (mode === 'interval') {
         applyAdaptiveGrid(container, 2);
         const safeMins = allowedMins.length > 0 ? allowedMins : [0, 15, 30, 45];
-        for (let i = 0; i < 8; i++) {
+        for (let i = 0; i < (count || 8); i++) {
             let h1, m1, h2, m2, t1, t2, attempts2 = 0;
             do {
                 h1 = Math.floor(Math.random() * 12) + 1; m1 = safeMins[Math.floor(Math.random() * safeMins.length)];

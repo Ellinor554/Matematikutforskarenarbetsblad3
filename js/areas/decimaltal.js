@@ -59,7 +59,7 @@ export function updateDecimaltalSettings() {
     }
 }
 
-export function generate(container, answers) {
+export function generate(container, answers, count) {
     const sub = document.getElementById('dec-sub')?.value || 'addition';
     const precisionVal = document.getElementById('dec-precision')?.value || '1';
     applyAdaptiveGrid(container, 2);
@@ -72,7 +72,7 @@ export function generate(container, answers) {
     if (sub === 'addition' || sub === 'subtraktion') {
         const isSubtraction = sub === 'subtraktion';
         const seen = new Set();
-        for (let i = 0; i < 20; i++) {
+        for (let i = 0; i < (count || 20); i++) {
             let n1, n2, level, dedupAttempts = 0;
             do {
                 level = getDecPlaces();
@@ -95,7 +95,7 @@ export function generate(container, answers) {
     } else if (sub === 'brakform') {
         const seen = new Set();
         const brakformMaxTasks = precisionVal === '0' ? 20 : Math.min(20, parseInt(precisionVal) - 1);
-        for (let i = 0; i < brakformMaxTasks; i++) {
+        for (let i = 0; i < (count || brakformMaxTasks); i++) {
             let den, num, dedupAttempts = 0;
             do {
                 if (precisionVal === '0') { den = [10, 100, 1000][Math.floor(Math.random() * 3)]; }
@@ -118,7 +118,7 @@ export function generate(container, answers) {
         const roundTarget = precisionVal;
         const seen = new Set();
         const targetNames = { heltal: 'heltal', '1': 'tiondel', '2': 'hundradel', '3': 'tusendel' };
-        for (let i = 0; i < 12; i++) {
+        for (let i = 0; i < (count || 12); i++) {
             let target, numDecimals, num, rounded, dedupAttempts = 0;
             do {
                 if (roundTarget === '0') {

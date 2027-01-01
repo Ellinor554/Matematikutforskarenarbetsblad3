@@ -166,7 +166,7 @@ function noDivStepRemainderCheck(dividend, divisor) {
     return true;
 }
 
-export function generate(container, answers) {
+export function generate(container, answers, count) {
     const op = document.getElementById('math-op').value;
     const digits = parseInt(document.getElementById('math-digits').value);
     const maxVal = Math.max(1, parseInt(document.getElementById('math-max').value) || 999);
@@ -188,7 +188,7 @@ export function generate(container, answers) {
 
     applyAdaptiveGrid(container, 3);
     const seen = new Set();
-    for (let i = 0; i < 15; i++) {
+    for (let i = 0; i < (count || 15); i++) {
         let n1, n2, dedupAttempts = 0;
         do {
             if (op === '+') {

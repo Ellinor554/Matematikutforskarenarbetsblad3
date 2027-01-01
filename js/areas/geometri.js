@@ -143,12 +143,12 @@ function drawShapeArea(shape) {
     return { svg, answer };
 }
 
-export function generate(container, answers) {
+export function generate(container, answers, count) {
     const geoCat = document.getElementById('geo-category')?.value ?? 'vinklar';
 
     if (geoCat === 'vinklar') {
         applyAdaptiveGrid(container, 3);
-        const angleCount = Math.floor(Math.random() * 4) + 6;
+        const angleCount = count || (Math.floor(Math.random() * 4) + 6);
         const seen = new Set();
         for (let i = 0; i < angleCount; i++) {
             let angle, dedupAttempts = 0;
@@ -170,7 +170,7 @@ export function generate(container, answers) {
         if (selectedShapes.length === 0) selectedShapes.push('kvadrat');
         applyAdaptiveGrid(container, 2);
         const seen = new Set();
-        for (let i = 0; i < 6; i++) {
+        for (let i = 0; i < (count || 6); i++) {
             const shape = selectedShapes[i % selectedShapes.length];
             const div = document.createElement('div');
             div.className = 'max-w-full h-auto flex flex-col items-center gap-4';

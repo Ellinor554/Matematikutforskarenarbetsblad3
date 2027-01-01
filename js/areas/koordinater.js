@@ -89,7 +89,7 @@ function buildKoordSVG(systemType, points, taskType) {
     return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;flex-shrink:0;" xmlns="http://www.w3.org/2000/svg">${gridLines}${axes}${labels}${plotted}</svg>`;
 }
 
-export function generate(container, answers) {
+export function generate(container, answers, count) {
     const systemType = document.getElementById('koord-system')?.value || 'first_quadrant';
     const taskType = document.getElementById('koord-task')?.value || 'satt_ut';
     const LETTERS = 'ABCDEFGH';
@@ -113,7 +113,7 @@ export function generate(container, answers) {
         return pts;
     }
 
-    for (let t = 0; t < 2; t++) {
+    for (let t = 0; t < (count || 2); t++) {
         const points = genKoordPoints(systemType);
         const taskDiv = document.createElement('div');
         taskDiv.style.cssText = 'display:flex;align-items:flex-start;flex:1;min-height:0;gap:24px;border:1px solid #f0f0f0;border-radius:14px;padding:14px 18px;';

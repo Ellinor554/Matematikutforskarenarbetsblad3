@@ -103,11 +103,11 @@ function generateNumberLineTask(nlRangeSel) {
     return { svg: `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;">${s}</svg>`, pointIndices, windowStart, step, decimal };
 }
 
-export function generate(container, answers) {
+export function generate(container, answers, count) {
     applyAdaptiveFlex(container, 'justify-content:space-between;padding-top:4px;padding-bottom:4px;');
     const nlRangeSel = document.getElementById('nl-range')?.value ?? 'mix';
 
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < (count || 6); i++) {
         const task = generateNumberLineTask(nlRangeSel);
         task.pointIndices.forEach(idx => {
             const v = task.windowStart + idx * task.step;

@@ -98,7 +98,7 @@ function createFractionRect(den, num, size) {
     return `<svg width="${size}" height="30" viewBox="0 0 ${totalW} 30">${rects}</svg>`;
 }
 
-export function generate(container, answers) {
+export function generate(container, answers, count) {
     const fracTaskType = document.getElementById('frac-task-type')?.value || 'visual';
 
     if (fracTaskType === 'visual') {
@@ -106,7 +106,7 @@ export function generate(container, answers) {
         container.className = '';
         container.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;align-content:stretch;height:100%;min-height:0;gap:6px 12px;';
         const seen = new Set();
-        for (let i = 0; i < 15; i++) {
+        for (let i = 0; i < (count || 15); i++) {
             let den, num, dedupAttempts = 0;
             const allowedDens = getCheckedDenominators();
             do {
@@ -126,7 +126,7 @@ export function generate(container, answers) {
     } else if (fracTaskType === 'addsub') {
         container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px;';
         const dens = getCheckedDenominators();
-        for (let i = 0; i < 12; i++) {
+        for (let i = 0; i < (count || 12); i++) {
             const isAdd = Math.random() < 0.5;
             const den = dens[Math.floor(Math.random() * dens.length)];
             let a, b;
@@ -157,7 +157,7 @@ export function generate(container, answers) {
             const j = Math.floor(Math.random() * (s + 1));
             [shuffled[s], shuffled[j]] = [shuffled[j], shuffled[s]];
         }
-        shuffled.splice(12);
+        shuffled.splice(count || 12);
         shuffled.forEach((p, i) => {
             answers.push(`${p.pct}%`);
             const div = document.createElement('div');
@@ -170,7 +170,7 @@ export function generate(container, answers) {
         container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px;';
         const denList = getCheckedDenominators();
         const allDens = [2, 3, 4, 5, 6, 8, 10, 12];
-        for (let i = 0; i < 10; i++) {
+        for (let i = 0; i < (count || 10); i++) {
             const den1 = denList[Math.floor(Math.random() * denList.length)];
             const pool2 = (denList.length > 1 ? denList : allDens).filter(d => d !== den1);
             const den2 = pool2[Math.floor(Math.random() * pool2.length)];
@@ -188,7 +188,7 @@ export function generate(container, answers) {
     } else if (fracTaskType === 'mixed') {
         container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:18px 24px;';
         const dens2 = [2, 3, 4, 5, 6, 8, 10];
-        for (let i = 0; i < 10; i++) {
+        for (let i = 0; i < (count || 10); i++) {
             const isToImproper = i % 2 === 0;
             const den = dens2[Math.floor(Math.random() * dens2.length)];
             const whole = Math.floor(Math.random() * 4) + 1;
@@ -213,7 +213,7 @@ export function generate(container, answers) {
         const factors = [2, 3, 4, 5, 6];
         const baseNumers = [1, 2, 3, 4, 5, 6];
         const baseDens = [2, 3, 4, 5, 6, 7, 8, 10];
-        for (let i = 0; i < 12; i++) {
+        for (let i = 0; i < (count || 12); i++) {
             const isSimplify = i % 2 === 0;
             const factor = factors[Math.floor(Math.random() * factors.length)];
             const sNum = baseNumers[Math.floor(Math.random() * baseNumers.length)];

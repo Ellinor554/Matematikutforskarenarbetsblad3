@@ -40,6 +40,8 @@ let bookletPrintMode = false;
 let currentAnswers = [];
 let coverPageEnabled = false;
 let coverPageTitle = '';
+let draftSections = [];
+let taskCount = 6;
 
 // ── Category navigation ──────────────────────────────────────────────────────
 function toggleCategory(id) {
@@ -99,17 +101,15 @@ let savedBooklets = [];
 
 function persistDraft() {
     try {
-        localStorage.setItem('mk_draft', JSON.stringify({ pages: bookletPages, pageCounter }));
+        localStorage.setItem('mk_draft', JSON.stringify({ pages: bookletPages, pageCounter, sections: draftSections }));
     } catch (e) {}
 }
 
 function loadDraft() {
     try {
         const data = JSON.parse(localStorage.getItem('mk_draft') || 'null');
-        if (data?.pages?.length > 0) {
-            bookletPages = data.pages;
-            pageCounter = data.pageCounter || data.pages.length;
-        }
+        if (data?.pages?.length > 0) { bookletPages = data.pages; pageCounter = data.pageCounter || data.pages.length; }
+        if (data?.sections?.length > 0) { draftSections = data.sections; }
     } catch (e) {}
 }
 
@@ -203,6 +203,13 @@ function renderSavedBooklets() {
 function updateBookletCounter() {
     const el = document.getElementById('booklet-counter');
     if (el) { const n = bookletPages.length; el.textContent = `${n} ${n === 1 ? 'sida' : 'sidor'}`; }
+    const btn = document.getElementById('add-to-booklet-btn');
+    if (btn) {
+        const n = draftSections.length;
+        btn.textContent = n > 0 ? `Lägg till i häfte (${n} ${n === 1 ? 'sektion' : 'sektioner'})` : 'Lägg till i häfte';
+        btn.style.opacity = n > 0 ? '1' : '0.4';
+        btn.style.cursor = n > 0 ? 'pointer' : 'default';
+    }
 }
 
 function clearBooklet() {
@@ -297,6 +304,18 @@ function renderPreview() {
             ${makePageFooter(i + 1, totalBookletPages)}
         </div>`).join('');
 
+    const draftBodyHTML = draftSections.length === 0
+        ? `<div id="content-area" style="flex:1;min-height:0;"></div>`
+        : `<div style="flex:1;min-height:0;overflow:auto;">` +
+          draftSections.map((s, i) => `
+            <div style="position:relative;${i > 0 ? 'margin-top:14px;padding-top:14px;border-top:1.5px solid #e8e3db;' : ''}">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                    <span style="font-size:0.5rem;letter-spacing:0.25em;color:#c4a46b;text-transform:uppercase;font-weight:600;">${s.title}</span>
+                    <button onclick="removeSectionFromDraft(${s.id})" style="border:none;background:transparent;cursor:pointer;color:#bbb;font-size:0.65rem;padding:0;line-height:1;transition:color 0.15s;" onmouseover="this.style.color='#b04040'" onmouseout="this.style.color='#bbb'" title="Ta bort">&#x2715;</button>
+                </div>
+                <div class="${s.contentClass}" style="${s.contentStyle}">${s.contentHTML}</div>
+            </div>`).join('') + `</div>`;
+
     html += `
         <div class="a4-page draft-page">
             <div class="flex justify-between items-start border-b-2 border-gray-100 pb-4 mb-6">
@@ -309,7 +328,7 @@ function renderPreview() {
                     <div class="w-40 border-b border-gray-300 h-5"></div>
                 </div>
             </div>
-            <div id="content-area"></div>
+            ${draftBodyHTML}
             <div class="absolute bottom-6 left-12 right-12 flex justify-between items-center text-[8px] text-gray-300 uppercase tracking-widest border-t pt-3">
                 <span>© Matematikutforskaren - Pedagogiskt material</span>
                 <span>Sida 1 av 1</span>
@@ -339,16 +358,49 @@ function renderBookletSidebar() {
     updateBookletCounter();
 }
 
-function addToBooklet() {
-    const contentArea = document.getElementById('content-area');
-    const titleEl = document.getElementById('paper-title');
-    if (!contentArea || !titleEl || contentArea.children.length === 0) return;
-    pageCounter++;
-    bookletPages.push({
-        id: pageCounter, title: titleEl.innerText,
-        contentClass: contentArea.className, contentStyle: contentArea.style.cssText,
-        contentHTML: contentArea.innerHTML, answers: currentAnswers.slice()
+function addSectionToDraft() {
+    if (!currentArea) return;
+    const tmp = document.createElement('div');
+    const sectionAnswers = [];
+    areas[currentArea]?.generate(tmp, sectionAnswers, taskCount);
+    // Remove full-page height constraints so section sizes naturally
+    tmp.style.height = 'auto';
+    tmp.style.minHeight = '0';
+    if (tmp.style.alignContent === 'stretch') tmp.style.alignContent = 'start';
+    if (tmp.style.gridAutoRows === '1fr') tmp.style.gridAutoRows = 'auto';
+    draftSections.push({
+        id: Date.now(),
+        title: AREA_NAMES[currentArea] || currentArea,
+        contentClass: tmp.className,
+        contentStyle: tmp.style.cssText,
+        contentHTML: tmp.innerHTML,
+        answers: sectionAnswers
     });
+    persistDraft();
+    renderPreview(); updateBookletCounter(); applyZoom();
+}
+
+function removeSectionFromDraft(id) {
+    draftSections = draftSections.filter(s => s.id !== id);
+    persistDraft();
+    renderPreview(); updateBookletCounter(); applyZoom();
+    if (draftSections.length === 0) { updateSettingsUI(currentArea); generateWorksheet(); }
+}
+
+function addToBooklet() {
+    if (draftSections.length === 0) return;
+    pageCounter++;
+    const combinedHTML = draftSections.map((s, i) => `
+        <div style="${i > 0 ? 'margin-top:14px;padding-top:14px;border-top:1px solid #e8e3db;' : ''}">
+            <div style="font-size:0.5rem;letter-spacing:0.25em;color:#9b8963;text-transform:uppercase;font-weight:600;margin-bottom:5px;">${s.title}</div>
+            <div class="${s.contentClass}" style="${s.contentStyle}">${s.contentHTML}</div>
+        </div>`).join('');
+    const allAnswers = draftSections.flatMap(s => s.answers);
+    const title = draftSections.length === 1
+        ? draftSections[0].title
+        : draftSections.map(s => s.title).join(' + ');
+    bookletPages.push({ id: pageCounter, title, contentClass: '', contentStyle: '', contentHTML: combinedHTML, answers: allAnswers });
+    draftSections = [];
     persistDraft();
     renderBookletSidebar(); renderPreview(); applyZoom();
     updateSettingsUI(currentArea); generateWorksheet();
@@ -423,6 +475,9 @@ document.querySelector('.print-container').addEventListener('wheel', function(e)
 window.toggleCategory          = toggleCategory;
 window.setArea                 = setArea;
 window.generateWorksheet       = generateWorksheet;
+window.addSectionToDraft       = addSectionToDraft;
+window.removeSectionFromDraft  = removeSectionFromDraft;
+window.setTaskCount            = function(v) { taskCount = Math.max(1, parseInt(v) || 6); };
 window.addToBooklet            = addToBooklet;
 window.removeFromBooklet       = removeFromBooklet;
 window.clearBooklet            = clearBooklet;

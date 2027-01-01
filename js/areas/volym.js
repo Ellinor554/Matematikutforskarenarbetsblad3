@@ -111,7 +111,7 @@ function drawCylinder() {
     return { svg, answer, key };
 }
 
-export function generate(container, answers) {
+export function generate(container, answers, count) {
     const volymCat = document.getElementById('volym-category')?.value || 'omvandling';
 
     if (volymCat === 'omvandling') {
@@ -126,7 +126,7 @@ export function generate(container, answers) {
         }
         applyAdaptiveGrid(container, 2);
         const seen = new Set();
-        for (let i = 0; i < 18; i++) {
+        for (let i = 0; i < (count || 18); i++) {
             let fromUnit, toUnit, amount, answerNum, dedupAttempts = 0;
             do {
                 const idx1 = Math.floor(Math.random() * selectedVol.length);
@@ -166,7 +166,7 @@ export function generate(container, answers) {
         if (shapes.length === 0) shapes.push('ratblock');
         applyAdaptiveGrid(container, 2);
         const seen = new Set();
-        for (let i = 0; i < 6; i++) {
+        for (let i = 0; i < (count || 6); i++) {
             const shape = shapes[i % shapes.length];
             let result, dedupAttempts = 0;
             do { result = shape === 'ratblock' ? drawRatblock() : drawCylinder(); dedupAttempts++; }

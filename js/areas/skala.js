@@ -106,7 +106,7 @@ function skalaPickDisplayUnit(mm) {
     return { val: mm, unit: 'mm' };
 }
 
-export function generate(container, answers) {
+export function generate(container, answers, count) {
     const category = document.getElementById('skala-category')?.value || 'langdomvandling';
 
     if (category === 'langdomvandling') {
@@ -124,7 +124,7 @@ export function generate(container, answers) {
         const tasks = [];
         const seen = new Set();
         let safetyLimit = 1800;
-        while (tasks.length < 18 && safetyLimit-- > 0) {
+        while (tasks.length < (count || 18) && safetyLimit-- > 0) {
             if (mode === 'enkel') {
                 let fromUnit, toUnit, amount, answer, found = false;
                 for (let attempt = 0; attempt < 100; attempt++) {
@@ -203,7 +203,7 @@ export function generate(container, answers) {
         const seen = new Set();
         let generated = 0, safetyLimit = 200;
 
-        while (generated < 8 && safetyLimit-- > 0) {
+        while (generated < (count || 8) && safetyLimit-- > 0) {
             let taskScale;
             if (skalaScaleSetting === 'blanda') {
                 const pool = skalaMode === 'forminskning' ? FORMINSKNING_SCALES : FORSTORING_SCALES;
