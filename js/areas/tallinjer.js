@@ -17,6 +17,9 @@ export function settings() {
 export function initSettings() {
     const title = document.getElementById('paper-title');
     if (title) title.innerText = 'Tallinjer';
+    const countInput = document.getElementById('task-count-input');
+    if (countInput) countInput.value = 5;
+    if (window.setTaskCount) window.setTaskCount(5);
 }
 
 const NL_MODES = [
@@ -122,7 +125,7 @@ export function generate(container, answers, count) {
             answers.push(String(val));
         });
         const div = document.createElement('div');
-        div.style.cssText = 'width:100%;flex:none;display:flex;flex-direction:column;';
+        div.style.cssText = 'width:100%;min-width:0;flex:none;display:flex;flex-direction:column;overflow:hidden;';
         div.innerHTML = `<div style="font-size:8px;font-weight:700;color:#bbb;margin-bottom:2px;font-family:'Inter',sans-serif;letter-spacing:0.08em;">UPPGIFT ${i + 1}</div>` + task.svg;
         container.appendChild(div);
     }
