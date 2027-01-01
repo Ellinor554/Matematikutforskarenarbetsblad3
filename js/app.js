@@ -368,6 +368,8 @@ function setArea(area) {
     document.querySelectorAll('.area-btn').forEach(btn => btn.classList.remove('area-active'));
     const activeBtn = document.getElementById('btn-' + area);
     if (activeBtn) activeBtn.classList.add('area-active');
+    const panel = document.getElementById('settings-panel');
+    if (panel) { panel.style.width = '280px'; panel.style.borderRightWidth = '1px'; }
     updateSettingsUI(area);
     generateWorksheet();
 }
