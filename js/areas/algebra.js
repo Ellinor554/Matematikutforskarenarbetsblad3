@@ -13,7 +13,7 @@ const CAT_NAMES = {
 };
 
 const CAT_DEFAULTS = {
-    numeriska: 12, algebraiska: 8, forenkla: 8, taljfoljder: 6, ekvationer: 8,
+    numeriska: 12, algebraiska: 8, forenkla: 8, taljfoljder: 14, ekvationer: 8,
 };
 
 // ── Settings ──────────────────────────────────────────────────────────────────
