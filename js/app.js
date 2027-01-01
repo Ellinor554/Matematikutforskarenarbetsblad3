@@ -430,6 +430,7 @@ window.openMittMaterial        = openMittMaterial;
 window.closeMittMaterial       = closeMittMaterial;
 window.printBooklet            = printBooklet;
 window.toggleCoverPage         = toggleCoverPage;
+window.updateCoverTitle        = function(val) { coverPageTitle = val; renderPreview(); applyZoom(); };
 window.adjustZoom              = adjustZoom;
 window.resetZoom               = resetZoom;
 // Area-specific callbacks used in dynamically injected settings HTML
@@ -447,8 +448,10 @@ window.updateGeometriSettings  = geometri.updateGeometriSettings;
 loadSavedBooklets();
 loadDraft();
 renderPreview();
-setArea('räkning');
-updateBookletCounter();
-renderBookletSidebar();
-renderSavedBooklets();
-applyZoom();
+requestAnimationFrame(() => {
+    setArea('räkning');
+    updateBookletCounter();
+    renderBookletSidebar();
+    renderSavedBooklets();
+    applyZoom();
+});
