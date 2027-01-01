@@ -159,26 +159,43 @@ function deleteSavedBooklet(id, event) {
     renderSavedBooklets();
 }
 
+function openMittMaterial() {
+    document.getElementById('mitt-material-drawer').style.transform = 'translateX(0)';
+    const bd = document.getElementById('mitt-material-backdrop');
+    bd.style.opacity = '1'; bd.style.pointerEvents = 'all';
+}
+
+function closeMittMaterial() {
+    document.getElementById('mitt-material-drawer').style.transform = 'translateX(100%)';
+    const bd = document.getElementById('mitt-material-backdrop');
+    bd.style.opacity = '0'; bd.style.pointerEvents = 'none';
+}
+
 function renderSavedBooklets() {
     const el = document.getElementById('saved-booklets-list');
     if (!el) return;
     if (savedBooklets.length === 0) {
-        el.innerHTML = '<p style="font-size:0.75rem;color:rgba(240,237,230,0.3);font-style:italic;padding:2px 4px;">Inga sparade häften ännu.</p>';
+        el.innerHTML = '<p style="font-size:0.85rem;color:#9c9890;font-style:italic;">Inga sparade häften ännu.</p>';
         return;
     }
     el.innerHTML = savedBooklets.map(b => `
-        <div onclick="loadSavedBooklet(${b.id})"
-             style="display:flex;align-items:flex-start;justify-content:space-between;padding:7px 4px;border-radius:4px;cursor:pointer;gap:6px;"
-             onmouseover="this.style.background='rgba(255,255,255,0.06)'"
-             onmouseout="this.style.background='transparent'">
-            <div style="flex:1;min-width:0;">
-                <div style="font-size:0.8rem;color:rgba(240,237,230,0.7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${b.name}</div>
-                <div style="font-size:0.63rem;color:rgba(240,237,230,0.3);margin-top:2px;letter-spacing:0.03em;">${b.savedAt} · ${b.pageCount} ${b.pageCount === 1 ? 'sida' : 'sidor'}</div>
+        <div style="border-bottom:1px solid #ddd8cf;padding:18px 0;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+                <div style="flex:1;min-width:0;">
+                    <div style="font-family:'Crimson Pro',serif;font-size:1.1rem;font-weight:400;color:#1c2219;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${b.name}</div>
+                    <div style="font-size:0.65rem;color:#9c9890;margin-top:3px;letter-spacing:0.04em;text-transform:uppercase;">${b.savedAt} &middot; ${b.pageCount} ${b.pageCount === 1 ? 'sida' : 'sidor'}</div>
+                </div>
+                <button onclick="deleteSavedBooklet(${b.id}, event)"
+                        style="border:none;background:transparent;cursor:pointer;color:#c8c4bc;font-size:0.8rem;padding:0;line-height:1;flex-shrink:0;margin-top:3px;transition:color 0.15s;"
+                        onmouseover="this.style.color='#b04040'" onmouseout="this.style.color='#c8c4bc'"
+                        title="Ta bort">&#x2715;</button>
             </div>
-            <button onclick="deleteSavedBooklet(${b.id}, event)"
-                    style="border:none;background:transparent;cursor:pointer;color:rgba(240,237,230,0.2);font-size:0.72rem;flex-shrink:0;padding:0;line-height:1;margin-top:2px;"
-                    onmouseover="this.style.color='#e57373'" onmouseout="this.style.color='rgba(240,237,230,0.2)'"
-                    title="Ta bort">&#x2715;</button>
+            <button onclick="loadSavedBooklet(${b.id})"
+                    style="align-self:flex-start;background:transparent;border:1px solid #ddd8cf;border-radius:2px;padding:6px 16px;font-size:0.7rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#6b6a66;cursor:pointer;transition:all 0.15s;"
+                    onmouseover="this.style.background='#1a2e22';this.style.color='#f0ede6';this.style.borderColor='#1a2e22'"
+                    onmouseout="this.style.background='transparent';this.style.color='#6b6a66';this.style.borderColor='#ddd8cf'">
+                Ladda häfte
+            </button>
         </div>`).join('');
 }
 
@@ -409,6 +426,8 @@ window.removeFromBooklet       = removeFromBooklet;
 window.clearBooklet            = clearBooklet;
 window.loadSavedBooklet        = loadSavedBooklet;
 window.deleteSavedBooklet      = deleteSavedBooklet;
+window.openMittMaterial        = openMittMaterial;
+window.closeMittMaterial       = closeMittMaterial;
 window.printBooklet            = printBooklet;
 window.toggleCoverPage         = toggleCoverPage;
 window.adjustZoom              = adjustZoom;
