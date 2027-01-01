@@ -575,6 +575,7 @@ function setArea(area) {
     updateSectionBtn();
     updateSettingsUI(area);
     generateWorksheet();
+    applyZoom();
 }
 
 function updateSettingsUI(area) {
@@ -604,10 +605,9 @@ function roundToOneDecimal(n) { return Math.round(n * 10) / 10; }
 
 function applyZoom() {
     const cssScale = BASE_SCALE * zoomLevel;
-    zoomContainer.style.transform = `scale(${cssScale})`;
-    const h = zoomContainer.offsetHeight, w = zoomContainer.offsetWidth;
-    zoomContainer.style.marginBottom = `${h * (cssScale - 1)}px`;
-    zoomContainer.style.marginRight = '0';
+    zoomContainer.style.zoom = cssScale.toFixed(4);
+    zoomContainer.style.transform = '';
+    zoomContainer.style.marginBottom = '0';
     document.getElementById('zoom-label').textContent = Math.round(zoomLevel * 100) + '%';
 }
 
