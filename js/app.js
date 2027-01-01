@@ -42,6 +42,7 @@ let coverPageEnabled = false;
 let coverPageTitle = '';
 let draftSections = [];
 let taskCount = 6;
+const MAX_TASKS_PER_PAGE = 20;
 
 // ── Category navigation ──────────────────────────────────────────────────────
 function toggleCategory(id) {
@@ -200,6 +201,23 @@ function renderSavedBooklets() {
 }
 
 // ── Booklet ──────────────────────────────────────────────────────────────────
+function totalDraftTasks() {
+    return draftSections.reduce((sum, s) => sum + (s.answers?.length || 0), 0);
+}
+
+function updateSectionBtn() {
+    const btn = document.getElementById('add-section-btn');
+    const msg = document.getElementById('section-limit-msg');
+    if (!btn) return;
+    const full = totalDraftTasks() >= MAX_TASKS_PER_PAGE;
+    const hovering = btn.dataset.hover === '1';
+    btn.disabled = full;
+    btn.style.opacity = full ? '0.35' : '1';
+    btn.style.cursor = full ? 'not-allowed' : 'pointer';
+    btn.style.background = full ? '#888' : (hovering ? '#243d2e' : '#1a2e22');
+    if (msg) msg.style.display = full ? 'block' : 'none';
+}
+
 function updateBookletCounter() {
     const el = document.getElementById('booklet-counter');
     if (el) { const n = bookletPages.length; el.textContent = `${n} ${n === 1 ? 'sida' : 'sidor'}`; }
@@ -377,13 +395,13 @@ function addSectionToDraft() {
         answers: sectionAnswers
     });
     persistDraft();
-    renderPreview(); updateBookletCounter(); applyZoom();
+    renderPreview(); updateBookletCounter(); updateSectionBtn(); applyZoom();
 }
 
 function removeSectionFromDraft(id) {
     draftSections = draftSections.filter(s => s.id !== id);
     persistDraft();
-    renderPreview(); updateBookletCounter(); applyZoom();
+    renderPreview(); updateBookletCounter(); updateSectionBtn(); applyZoom();
     if (draftSections.length === 0) { updateSettingsUI(currentArea); generateWorksheet(); }
 }
 
@@ -402,7 +420,7 @@ function addToBooklet() {
     bookletPages.push({ id: pageCounter, title, contentClass: '', contentStyle: '', contentHTML: combinedHTML, answers: allAnswers });
     draftSections = [];
     persistDraft();
-    renderBookletSidebar(); renderPreview(); applyZoom();
+    renderBookletSidebar(); renderPreview(); updateBookletCounter(); updateSectionBtn(); applyZoom();
     updateSettingsUI(currentArea); generateWorksheet();
 }
 
@@ -477,7 +495,8 @@ window.setArea                 = setArea;
 window.generateWorksheet       = generateWorksheet;
 window.addSectionToDraft       = addSectionToDraft;
 window.removeSectionFromDraft  = removeSectionFromDraft;
-window.setTaskCount            = function(v) { taskCount = Math.max(1, parseInt(v) || 6); };
+window.setTaskCount            = function(v) { taskCount = Math.max(1, parseInt(v) || 6); updateSectionBtn(); };
+window.updateSectionBtn        = updateSectionBtn;
 window.addToBooklet            = addToBooklet;
 window.removeFromBooklet       = removeFromBooklet;
 window.clearBooklet            = clearBooklet;
