@@ -212,11 +212,11 @@ function genNumeriska(container, answers, count) {
         answers.push(String(ans));
 
         const row = document.createElement('div');
-        row.style.cssText = 'display:flex;align-items:baseline;gap:8px;padding:3px 2px;border-bottom:1px solid #f0ede6;';
+        row.style.cssText = 'display:flex;align-items:flex-end;gap:8px;';
         row.innerHTML = `
-            <span style="font-weight:700;width:18px;text-align:right;font-size:0.85rem;color:#4a4b50;flex-shrink:0;">${i + 1}</span>
-            <span style="font-family:'Crimson Pro',serif;font-size:1.12rem;color:#1c2219;white-space:nowrap;">${expr} =</span>
-            <div style="flex:1;border-bottom:1.5px solid #b0aba3;min-width:40px;margin-bottom:2px;"></div>`;
+            <span style="font-weight:700;width:18px;text-align:right;font-size:0.85rem;color:#4a4b50;flex-shrink:0;line-height:1.8;">${i + 1}</span>
+            <span style="font-family:'Crimson Pro',serif;font-size:1.12rem;color:#1c2219;white-space:nowrap;flex-shrink:0;line-height:1.8;">${expr} =</span>
+            <div style="flex:1;border-bottom:1.5px solid #b0aba3;min-width:40px;"></div>`;
         container.appendChild(row);
     }
 }
