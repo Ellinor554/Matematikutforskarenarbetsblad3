@@ -205,7 +205,7 @@ function genNumeriska(container, answers, count) {
     }
 
     container.className = '';
-    container.style.cssText = 'display:flex;flex-direction:column;height:100%;min-height:0;justify-content:space-evenly;padding:2px 4px;';
+    container.style.cssText = 'display:flex;flex-direction:column;gap:20px;padding:4px 4px;';
 
     for (let i = 0; i < count; i++) {
         const { expr, ans } = makeExpr();
