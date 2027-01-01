@@ -64,28 +64,23 @@ function drawRatblock() {
     const key = `${l}x${w}x${h}`;
     const scX = 11, scY = 11, skX = 6, skY = 3.5;
     const fw = l * scX, fh = h * scY, dx = w * skX, dy = w * skY;
-    const PAD_LEFT = 30, PAD_TOP = 30, PAD_RIGHT = 60, PAD_BOT = 28;
-    const ox = PAD_LEFT, oy = PAD_TOP + dy + fh;
-    const totalW = PAD_LEFT + fw + dx + PAD_RIGHT;
-    const totalH = PAD_TOP + dy + fh + PAD_BOT;
+    const PAD = 14;
+    const ox = PAD, oy = PAD + dy + fh;
+    const totalW = PAD + fw + dx + PAD;
+    const totalH = PAD + dy + fh + PAD;
     const pt = (x, y) => `${x.toFixed(1)},${y.toFixed(1)}`;
     const f_bl = pt(ox, oy), f_br = pt(ox+fw, oy), f_tr = pt(ox+fw, oy-fh), f_tl = pt(ox, oy-fh);
     const b_bl = pt(ox+dx, oy-dy), b_br = pt(ox+fw+dx, oy-dy), b_tr = pt(ox+fw+dx, oy-fh-dy), b_tl = pt(ox+dx, oy-fh-dy);
-    const lblLenX = ox + fw/2, lblLenY = oy + 20;
-    const lblWidX = ox+fw+dx/2+6, lblWidY = oy - dy/2 + 5;
-    const lblHeiX = ox - 8, lblHeiY = oy - fh/2;
-    const svg = `<svg width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}" preserveAspectRatio="xMidYMid meet" style="max-width:240px;max-height:210px;display:block;">
+    const svg = `<svg viewBox="0 0 ${totalW} ${totalH}" preserveAspectRatio="xMidYMid meet" style="max-width:200px;max-height:160px;display:block;">
       <line x1="${(ox+dx).toFixed(1)}" y1="${(oy-dy).toFixed(1)}" x2="${(ox+fw+dx).toFixed(1)}" y2="${(oy-dy).toFixed(1)}" stroke="#aaa" stroke-width="1.2" stroke-dasharray="4,3"/>
       <line x1="${(ox+dx).toFixed(1)}" y1="${(oy-fh-dy).toFixed(1)}" x2="${(ox+fw+dx).toFixed(1)}" y2="${(oy-fh-dy).toFixed(1)}" stroke="#aaa" stroke-width="1.2" stroke-dasharray="4,3"/>
       <line x1="${(ox+dx).toFixed(1)}" y1="${(oy-dy).toFixed(1)}" x2="${(ox+dx).toFixed(1)}" y2="${(oy-fh-dy).toFixed(1)}" stroke="#aaa" stroke-width="1.2" stroke-dasharray="4,3"/>
       <polygon points="${f_tl} ${f_tr} ${b_tr} ${b_tl}" fill="#eef2f7" stroke="black" stroke-width="1.8" stroke-linejoin="round"/>
       <polygon points="${f_br} ${b_br} ${b_tr} ${f_tr}" fill="#dde4ed" stroke="black" stroke-width="1.8" stroke-linejoin="round"/>
       <polygon points="${f_bl} ${f_br} ${f_tr} ${f_tl}" fill="white" stroke="black" stroke-width="1.8" stroke-linejoin="round"/>
-      <text x="${lblLenX.toFixed(1)}" y="${lblLenY.toFixed(1)}" text-anchor="middle" dominant-baseline="hanging" font-size="12" font-family="Inter,sans-serif" font-weight="600" fill="#333">${l} cm</text>
-      <text x="${lblWidX.toFixed(1)}" y="${lblWidY.toFixed(1)}" text-anchor="start" dominant-baseline="middle" font-size="12" font-family="Inter,sans-serif" font-weight="600" fill="#333">${w} cm</text>
-      <text x="${lblHeiX.toFixed(1)}" y="${lblHeiY.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="12" font-family="Inter,sans-serif" font-weight="600" fill="#333" transform="rotate(-90,${lblHeiX.toFixed(1)},${lblHeiY.toFixed(1)})">${h} cm</text>
     </svg>`;
-    return { svg, answer, key };
+    const dims = `<span style="font-size:0.82rem;font-weight:700;color:#222;font-family:'Crimson Pro',serif;">l&nbsp;=&nbsp;${l}&nbsp;cm &nbsp; b&nbsp;=&nbsp;${w}&nbsp;cm &nbsp; h&nbsp;=&nbsp;${h}&nbsp;cm</span>`;
+    return { svg, dims, answer, key };
 }
 
 function drawCylinder() {
@@ -95,20 +90,18 @@ function drawCylinder() {
     const answer = `${vol} cm³`;
     const key = `cyl${r}x${h}`;
     const ew = 56, eh = 18, cylH = Math.min(h * 11, 110);
-    const PAD = 20, LBL_RIGHT = 55;
+    const PAD = 14;
     const cx = PAD + ew / 2, topY = PAD + eh / 2, botY = topY + cylH;
-    const totalW = PAD + ew + LBL_RIGHT, totalH = botY + eh / 2 + PAD;
-    const svg = `<svg width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}" preserveAspectRatio="xMidYMid meet" style="max-width:210px;max-height:200px;display:block;">
+    const totalW = PAD + ew + PAD, totalH = botY + eh / 2 + PAD;
+    const svg = `<svg viewBox="0 0 ${totalW} ${totalH}" preserveAspectRatio="xMidYMid meet" style="max-width:120px;max-height:160px;display:block;">
       <ellipse cx="${cx}" cy="${botY}" rx="${ew/2}" ry="${eh/2}" fill="#dde4ed" stroke="black" stroke-width="1.8"/>
       <rect x="${cx - ew/2}" y="${topY}" width="${ew}" height="${cylH}" fill="white" stroke="none"/>
       <line x1="${cx - ew/2}" y1="${topY}" x2="${cx - ew/2}" y2="${botY}" stroke="black" stroke-width="1.8"/>
       <line x1="${cx + ew/2}" y1="${topY}" x2="${cx + ew/2}" y2="${botY}" stroke="black" stroke-width="1.8"/>
       <ellipse cx="${cx}" cy="${topY}" rx="${ew/2}" ry="${eh/2}" fill="#eef2f7" stroke="black" stroke-width="1.8"/>
-      <line x1="${cx}" y1="${topY}" x2="${cx + ew/2}" y2="${topY}" stroke="black" stroke-width="1.5" stroke-dasharray="3,2"/>
-      <text x="${cx + ew/2 + 8}" y="${topY - 4}" text-anchor="start" dominant-baseline="auto" font-size="12" font-family="Inter,sans-serif" font-weight="600" fill="#333">r = ${r} cm</text>
-      <text x="${cx + ew/2 + 8}" y="${(topY + botY)/2 + 4}" text-anchor="start" dominant-baseline="middle" font-size="12" font-family="Inter,sans-serif" font-weight="600" fill="#333">h = ${h} cm</text>
     </svg>`;
-    return { svg, answer, key };
+    const dims = `<span style="font-size:0.82rem;font-weight:700;color:#222;font-family:'Crimson Pro',serif;">r&nbsp;=&nbsp;${r}&nbsp;cm &nbsp; h&nbsp;=&nbsp;${h}&nbsp;cm</span>`;
+    return { svg, dims, answer, key };
 }
 
 export function generate(container, answers, count) {
@@ -177,8 +170,9 @@ export function generate(container, answers, count) {
             div.style.cssText = 'display:flex;flex-direction:column;align-items:center;padding:12px 8px;border:1px solid #f0f0f0;border-radius:12px;';
             div.innerHTML = `
                 <span style="align-self:flex-start;font-size:8px;font-weight:700;color:#d1d5db;text-transform:uppercase;margin-bottom:6px;">#${i+1}</span>
-                <div style="flex:1;width:100%;display:flex;justify-content:center;align-items:center;min-height:0;overflow:hidden;">${result.svg}</div>
-                <p style="font-size:0.82rem;font-weight:600;color:#6b7280;text-align:center;margin-top:6px;margin-bottom:2px;">Beräkna volymen.</p>
+                <div style="width:100%;display:flex;justify-content:center;align-items:center;">${result.svg}</div>
+                <div style="margin-top:6px;margin-bottom:2px;text-align:center;">${result.dims}</div>
+                <p style="font-size:0.82rem;font-weight:600;color:#6b7280;text-align:center;margin-top:4px;margin-bottom:2px;">Beräkna volymen.</p>
                 <p style="font-size:0.82rem;margin-top:2px;">Svar: _________________</p>`;
             container.appendChild(div);
         }
