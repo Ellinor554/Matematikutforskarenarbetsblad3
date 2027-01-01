@@ -245,10 +245,27 @@ function exprText(str) {
     return `<div style="font-family:'Crimson Pro',serif;font-size:1.3rem;font-weight:400;color:#1c2219;line-height:1.3;">${str}</div>`;
 }
 
+// ── Work grid shared helper ───────────────────────────────────────────────────
+
+function workGrid() {
+    const id = 'wg' + Math.random().toString(36).slice(2, 8);
+    return `<svg width="100%" height="130" xmlns="http://www.w3.org/2000/svg"
+        style="display:block;margin-top:8px;border:1.5px solid #4a9bc4;box-sizing:border-box;">
+        <rect width="100%" height="100%" fill="white"/>
+        <defs>
+            <pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse">
+                <path d="M 14 0 L 0 0 0 14" fill="none" stroke="#85bcd4" stroke-width="0.8"/>
+            </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#${id})"/>
+    </svg>`;
+}
+
 // ── 2. Algebraiska uttryck ────────────────────────────────────────────────────
 
 function genAlgebraiska(container, answers, count) {
-    applyAdaptiveGrid(container, 3);
+    container.className = '';
+    container.style.cssText = 'display:flex;flex-direction:column;gap:20px;';
 
     function makeExpr() {
         const v = pick(['a', 'b', 'x', 'n']);
@@ -269,22 +286,28 @@ function genAlgebraiska(container, answers, count) {
         return { expr: '2a + 3', varDef: 'a = 4', ans: 11 };
     }
 
+    container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px;';
+
     for (let i = 0; i < count; i++) {
         const { expr, varDef, ans } = makeExpr();
         answers.push(String(ans));
-        container.appendChild(taskCard(
-            `<div style="display:flex;justify-content:space-between;align-items:baseline;">
-                ${numLabel(i)}
-                <span style="font-weight:600;color:#5b80a5;font-family:'Crimson Pro',serif;font-size:1rem;">${varDef}</span>
-            </div>` + exprText(expr + ' =') + answerLine()
-        ));
+        const div = document.createElement('div');
+        div.innerHTML = `
+            <div style="display:flex;align-items:baseline;gap:10px;">
+                <span style="font-weight:700;font-size:0.88rem;color:#1c2219;flex-shrink:0;">${i + 1}</span>
+                <span style="font-size:0.75rem;color:#5b80a5;font-weight:600;flex-shrink:0;">${varDef}</span>
+                <span style="font-family:'Crimson Pro',serif;font-size:1.1rem;color:#1c2219;">${expr} =</span>
+            </div>
+            ${workGrid()}`;
+        container.appendChild(div);
     }
 }
 
 // ── 3. Förenkla ───────────────────────────────────────────────────────────────
 
 function genForenkla(container, answers, count) {
-    applyAdaptiveGrid(container, 3);
+    container.className = '';
+    container.style.cssText = 'display:flex;flex-direction:column;gap:20px;';
 
     function coefStr(n, v) { return n === 1 ? v : `${n}${v}`; }
 
@@ -304,14 +327,20 @@ function genForenkla(container, answers, count) {
         return pick(types)();
     }
 
+    container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px;';
+
     for (let i = 0; i < count; i++) {
         const task = makeExpr();
         answers.push(task.ans);
-        container.appendChild(taskCard(
-            `<div style="display:flex;align-items:baseline;gap:6px;">${numLabel(i)}
-                <span style="font-size:0.6rem;color:#9c9890;letter-spacing:0.04em;">Förenkla</span>
-            </div>` + exprText(task.expr + ' =') + answerLine()
-        ));
+        const div = document.createElement('div');
+        div.innerHTML = `
+            <div style="display:flex;align-items:baseline;gap:10px;">
+                <span style="font-weight:700;font-size:0.88rem;color:#1c2219;flex-shrink:0;">${i + 1}</span>
+                <span style="font-size:0.72rem;color:#9c9890;flex-shrink:0;">Förenkla</span>
+                <span style="font-family:'Crimson Pro',serif;font-size:1.1rem;color:#1c2219;">${task.expr} =</span>
+            </div>
+            ${workGrid()}`;
+        container.appendChild(div);
     }
 }
 
@@ -360,7 +389,8 @@ function genTalföljder(container, answers, count) {
 // ── 5. Ekvationer ─────────────────────────────────────────────────────────────
 
 function genEkvationer(container, answers, count) {
-    applyAdaptiveGrid(container, 3);
+    container.className = '';
+    container.style.cssText = 'display:flex;flex-direction:column;gap:20px;';
 
     function makeEq() {
         const v = pick(['x', 'y', 'a', 'n']);
@@ -377,15 +407,18 @@ function genEkvationer(container, answers, count) {
         return pick(types)();
     }
 
+    container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px;';
+
     for (let i = 0; i < count; i++) {
         const { eq, ans } = makeEq();
         answers.push(ans);
-        container.appendChild(taskCard(
-            numLabel(i) + exprText(eq) +
-            `<div style="display:flex;align-items:center;gap:6px;">
-                <span style="font-family:'Crimson Pro',serif;font-size:1rem;color:#4a4b50;">Lös:</span>
-                <div style="flex:1;border-bottom:1.5px solid #c8c3bb;height:18px;"></div>
-            </div>`
-        ));
+        const div = document.createElement('div');
+        div.innerHTML = `
+            <div style="display:flex;align-items:baseline;gap:10px;">
+                <span style="font-weight:700;font-size:0.88rem;color:#1c2219;flex-shrink:0;">${i + 1}</span>
+                <span style="font-family:'Crimson Pro',serif;font-size:1.1rem;color:#1c2219;">${eq}</span>
+            </div>
+            ${workGrid()}`;
+        container.appendChild(div);
     }
 }
