@@ -277,8 +277,8 @@ function updateBookletCounter() {
     if (btn) {
         const n = draftSections.length;
         btn.textContent = n > 0 ? `Lägg till i häfte (${n} ${n === 1 ? 'sektion' : 'sektioner'})` : 'Lägg till i häfte';
-        btn.style.opacity = n > 0 ? '1' : '0.4';
-        btn.style.cursor = n > 0 ? 'pointer' : 'default';
+        btn.style.opacity = '1';
+        btn.style.cursor = 'pointer';
     }
 }
 
@@ -487,19 +487,45 @@ function removeSectionFromDraft(id) {
     else currentSectionZoom = 1.0;
 }
 
+function stripHeight(style) {
+    return style.replace(/(^|;)\s*height\s*:\s*(?:100%|auto)\s*;?/g, '$1');
+}
+
 function addToBooklet() {
-    if (draftSections.length === 0) return;
+    if (draftSections.length === 0) {
+        const previewEl = document.getElementById('content-area');
+        if (!previewEl || !previewEl.innerHTML.trim()) return;
+        draftSections.push({
+            id: Date.now(),
+            title: areas[currentArea]?.getTitle?.() || AREA_NAMES[currentArea] || currentArea,
+            contentClass: previewEl.className,
+            contentStyle: previewEl.style.cssText,
+            contentHTML: previewEl.innerHTML,
+            answers: [...currentAnswers]
+        });
+    }
     pageCounter++;
     const uniqueTitles = [...new Set(draftSections.map(s => s.title))];
     const isHeterogeneous = uniqueTitles.length > 1;
     const title = worksheetTitle.trim() || uniqueTitles.join(' + ');
-    const combinedHTML = draftSections.map((s, i) => `
-        <div style="${i > 0 ? 'margin-top:14px;padding-top:14px;border-top:1px solid #e8e3db;' : ''}">
-            ${isHeterogeneous ? `<div style="font-size:0.5rem;letter-spacing:0.25em;color:#9b8963;text-transform:uppercase;font-weight:600;margin-bottom:5px;">${s.title}</div>` : ''}
-            <div class="${s.contentClass}" style="${s.contentStyle}">${s.contentHTML}</div>
-        </div>`).join('');
+
+    let contentClass, contentStyle, contentHTML;
+    if (draftSections.length === 1) {
+        const s = draftSections[0];
+        contentClass = s.contentClass;
+        contentStyle = stripHeight(s.contentStyle);
+        contentHTML = s.contentHTML;
+    } else {
+        contentClass = '';
+        contentStyle = '';
+        contentHTML = draftSections.map((s, i) => `
+            <div style="${i > 0 ? 'margin-top:14px;padding-top:14px;border-top:1px solid #e8e3db;' : ''}">
+                ${isHeterogeneous ? `<div style="font-size:0.5rem;letter-spacing:0.25em;color:#9b8963;text-transform:uppercase;font-weight:600;margin-bottom:5px;">${s.title}</div>` : ''}
+                <div class="${s.contentClass}" style="${s.contentStyle}">${s.contentHTML}</div>
+            </div>`).join('');
+    }
     const allAnswers = draftSections.flatMap(s => s.answers);
-    bookletPages.push({ id: pageCounter, title, contentClass: '', contentStyle: '', contentHTML: combinedHTML, answers: allAnswers, sections: draftSections.map(s => ({ ...s })) });
+    bookletPages.push({ id: pageCounter, title, contentClass, contentStyle, contentHTML, answers: allAnswers, sections: draftSections.map(s => ({ ...s })) });
     draftSections = [];
     worksheetTitle = '';
     currentSectionZoom = 1.0;
@@ -520,7 +546,10 @@ function editBookletPage(id) {
     if (!page || !page.sections?.length) return;
     if (!confirm(`Vill du redigera "${page.title}"? Sidan tas bort ur häftet och öppnas som utkast.`)) return;
     bookletPages = bookletPages.filter(p => p.id !== id);
-    draftSections = page.sections.map(s => ({ ...s }));
+    draftSections = page.sections.map(s => ({
+        ...s,
+        contentStyle: 'height:auto;min-height:0;' + stripHeight(s.contentStyle)
+    }));
     worksheetTitle = '';
     currentSectionZoom = 1.0;
     const rubrikInput = document.getElementById('worksheet-title-input');
