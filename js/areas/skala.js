@@ -134,7 +134,7 @@ export function generate(container, answers, count) {
         const mode = document.getElementById('lengd-mode')?.value || 'enkel';
         const direction = document.getElementById('lengd-direction')?.value || 'storre';
         container.className = '';
-        container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px;';
+        container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px 50px;';
         const tasks = [];
         const seen = new Set();
         let safetyLimit = 1800;
@@ -172,10 +172,13 @@ export function generate(container, answers, count) {
                 const skalaKey = `${amount}${fromUnit}>${toUnit}`;
                 if (seen.has(skalaKey)) continue;
                 seen.add(skalaKey);
+                const taskNum = tasks.length + 1;
                 tasks.push({
                     answer: `${answer} ${toUnit}`,
-                    expr: `${amount} ${fromUnit} =`,
-                    unit: toUnit,
+                    html: `<span style="font-size:9px;font-weight:700;color:#d1d5db;width:18px;flex-shrink:0;line-height:1;">${taskNum}</span>` +
+                          `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;white-space:nowrap;">${amount}&nbsp;${fromUnit}&nbsp;=</span>` +
+                          `<span style="border-bottom:1px solid black;width:90px;flex-shrink:0;display:inline-block;"></span>` +
+                          `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;">${toUnit}</span>`
                 });
             } else {
                 const idx1 = Math.floor(Math.random() * selectedUnits.length);
@@ -185,22 +188,21 @@ export function generate(container, answers, count) {
                 const targetUnit = SK_UNIT_FACTORS[addU1] < SK_UNIT_FACTORS[addU2] ? addU1 : addU2;
                 const a1 = Math.floor(Math.random() * 9) + 1, a2 = Math.floor(Math.random() * 9) + 1;
                 const ansVal = a1 * (SK_UNIT_FACTORS[addU1] / SK_UNIT_FACTORS[targetUnit]) + a2 * (SK_UNIT_FACTORS[addU2] / SK_UNIT_FACTORS[targetUnit]);
+                const taskNum = tasks.length + 1;
                 tasks.push({
                     answer: `${ansVal} ${targetUnit}`,
-                    expr: `${a1} ${addU1} + ${a2} ${addU2} =`,
-                    unit: targetUnit,
+                    html: `<span style="font-size:9px;font-weight:700;color:#d1d5db;width:18px;flex-shrink:0;line-height:1;">${taskNum}</span>` +
+                          `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;white-space:nowrap;">${a1}&nbsp;${addU1}&nbsp;+&nbsp;${a2}&nbsp;${addU2}&nbsp;=</span>` +
+                          `<span style="border-bottom:1px solid black;width:90px;flex-shrink:0;display:inline-block;"></span>` +
+                          `<span style="font-size:1.05rem;font-weight:700;font-family:'Crimson Pro',serif;">${targetUnit}</span>`
                 });
             }
         }
-        tasks.forEach((task, idx) => {
+        tasks.forEach(task => {
             answers.push(task.answer);
             const div = document.createElement('div');
-            div.innerHTML =
-                `<div style="display:flex;align-items:baseline;gap:10px;">` +
-                `<span style="font-weight:700;font-size:0.88rem;color:#1c2219;flex-shrink:0;">${idx + 1}</span>` +
-                `<span style="font-family:'Crimson Pro',serif;font-size:1.1rem;color:#1c2219;">${task.expr} <span style="display:inline-block;width:60px;border-bottom:1.5px solid #333;vertical-align:bottom;"></span> ${task.unit}</span>` +
-                `</div>` +
-                workGrid();
+            div.style.cssText = 'display:flex;align-items:center;gap:10px;width:100%;';
+            div.innerHTML = task.html;
             container.appendChild(div);
         });
 
