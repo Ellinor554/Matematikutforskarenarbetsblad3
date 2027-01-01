@@ -104,7 +104,7 @@ function generateNumberLineTask(nlRangeSel) {
 }
 
 export function generate(container, answers, count) {
-    applyAdaptiveFlex(container, 'justify-content:space-between;padding-top:4px;padding-bottom:4px;');
+    applyAdaptiveFlex(container, 'gap:20px;padding:4px 0;');
     const nlRangeSel = document.getElementById('nl-range')?.value ?? 'mix';
 
     for (let i = 0; i < (count || 6); i++) {

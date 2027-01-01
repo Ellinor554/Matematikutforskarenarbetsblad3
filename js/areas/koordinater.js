@@ -95,7 +95,7 @@ export function generate(container, answers, count) {
     const LETTERS = 'ABCDEFGH';
 
     container.className = '';
-    container.style.cssText = 'display:flex;flex-direction:column;height:100%;min-height:0;gap:20px;';
+    container.style.cssText = 'display:flex;flex-direction:column;gap:20px;';
 
     function genKoordPoints(sysType) {
         const isFirst = sysType === 'first_quadrant';

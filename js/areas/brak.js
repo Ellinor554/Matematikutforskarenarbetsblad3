@@ -104,7 +104,7 @@ export function generate(container, answers, count) {
     if (fracTaskType === 'visual') {
         const style = document.getElementById('frac-style')?.value || 'circle';
         container.className = '';
-        container.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;align-content:stretch;height:100%;min-height:0;gap:6px 12px;';
+        container.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:12px;';
         const seen = new Set();
         for (let i = 0; i < (count || 15); i++) {
             let den, num, dedupAttempts = 0;

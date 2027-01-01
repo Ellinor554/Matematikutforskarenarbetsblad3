@@ -120,7 +120,7 @@ export function generate(container, answers, count) {
         const mode = document.getElementById('lengd-mode')?.value || 'enkel';
         const direction = document.getElementById('lengd-direction')?.value || 'storre';
         container.className = '';
-        container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:20px 50px;';
+        container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px 50px;';
         const tasks = [];
         const seen = new Set();
         let safetyLimit = 1800;
@@ -199,7 +199,7 @@ export function generate(container, answers, count) {
         const FORMINSKNING_SCALES = ['1:2', '1:5', '1:10', '1:20', '1:50', '1:100'];
         const FORSTORING_SCALES = ['2:1', '5:1', '10:1', '20:1', '50:1', '100:1'];
         container.className = '';
-        container.style.cssText = 'display:flex;flex-direction:column;justify-content:space-between;width:100%;padding-left:4px;padding-right:4px;';
+        container.style.cssText = 'display:flex;flex-direction:column;gap:20px;width:100%;padding-left:4px;padding-right:4px;';
         const seen = new Set();
         let generated = 0, safetyLimit = 200;
 

@@ -114,7 +114,7 @@ export function generate(container, answers, count) {
         }
     } else if (sub === 'avrundning') {
         container.className = '';
-        container.style.cssText = 'display:flex;flex-direction:column;justify-content:space-between;width:100%;padding-left:4px;padding-right:4px;';
+        container.style.cssText = 'display:flex;flex-direction:column;gap:20px;width:100%;padding-left:4px;padding-right:4px;';
         const roundTarget = precisionVal;
         const seen = new Set();
         const targetNames = { heltal: 'heltal', '1': 'tiondel', '2': 'hundradel', '3': 'tusendel' };
