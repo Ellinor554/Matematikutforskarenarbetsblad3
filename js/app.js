@@ -516,10 +516,10 @@ function editBookletPage(id) {
     if (!confirm(`Vill du redigera "${page.title}"? Sidan tas bort ur häftet och öppnas som utkast.`)) return;
     bookletPages = bookletPages.filter(p => p.id !== id);
     draftSections = page.sections.map(s => ({ ...s }));
-    worksheetTitle = page.title || '';
+    worksheetTitle = '';
     currentSectionZoom = 1.0;
     const rubrikInput = document.getElementById('worksheet-title-input');
-    if (rubrikInput) rubrikInput.value = worksheetTitle;
+    if (rubrikInput) rubrikInput.value = '';
     persistDraft();
     renderBookletSidebar(); renderPreview(); updateBookletCounter(); updateSectionBtn(); applyZoom();
     requestAnimationFrame(fitSectionsToPage);
