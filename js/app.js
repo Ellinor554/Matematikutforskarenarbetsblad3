@@ -424,17 +424,33 @@ function addSectionToDraft() {
     tmp.style.minHeight = '0';
     if (tmp.style.alignContent === 'stretch') tmp.style.alignContent = 'start';
     if (tmp.style.gridAutoRows === '1fr') tmp.style.gridAutoRows = 'auto';
-    draftSections.push({
+    const section = {
         id: Date.now(),
         title: AREA_NAMES[currentArea] || currentArea,
         contentClass: tmp.className,
         contentStyle: tmp.style.cssText,
         contentHTML: tmp.innerHTML,
         answers: sectionAnswers
+    };
+    draftSections.push(section);
+    renderPreview(); applyZoom();
+    requestAnimationFrame(() => {
+        fitSectionsToPage();
+        if (currentSectionZoom < 0.85) {
+            draftSections.pop();
+            currentSectionZoom = draftSections.length > 0 ? currentSectionZoom : 1.0;
+            renderPreview(); applyZoom();
+            requestAnimationFrame(fitSectionsToPage);
+            const msg = document.getElementById('section-limit-msg');
+            if (msg) {
+                msg.textContent = 'För trångt — lägg till i häfte och börja ny sida.';
+                msg.style.display = 'block';
+            }
+        } else {
+            persistDraft();
+        }
+        updateBookletCounter(); updateSectionBtn();
     });
-    persistDraft();
-    renderPreview(); updateBookletCounter(); updateSectionBtn(); applyZoom();
-    requestAnimationFrame(fitSectionsToPage);
 }
 
 function removeSectionFromDraft(id) {
