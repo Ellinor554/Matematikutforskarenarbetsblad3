@@ -167,7 +167,7 @@ export function generate(container, answers, count) {
             seen.add(task.key);
             answers.push(task.ans);
             const div = document.createElement('div');
-            div.style.cssText = 'display:flex;align-items:baseline;gap:10px;padding:13px 4px;border-bottom:1px solid #ede9e3;';
+            div.style.cssText = 'display:flex;align-items:baseline;gap:10px;padding:14px 4px;';
             div.innerHTML =
                 `<span style="font-size:0.75rem;font-weight:900;color:#9ca3af;flex-shrink:0;min-width:22px;">${i+1}.</span>` +
                 `<span style="font-family:'Crimson Pro',serif;font-size:1.15rem;font-weight:600;">Avrunda ${task.numStr} till närmaste ${targetNames[target]}:</span>` +
