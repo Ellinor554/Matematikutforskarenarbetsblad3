@@ -498,7 +498,7 @@ function removeFromBooklet(id) {
 function editBookletPage(id) {
     const page = bookletPages.find(p => p.id === id);
     if (!page || !page.sections?.length) return;
-    if (draftSections.length > 0 && !confirm('Det finns ett pågående arbetsblad. Vill du ersätta det med den valda sidan?')) return;
+    if (!confirm(`Vill du redigera "${page.title}"? Sidan tas bort ur häftet och öppnas som utkast.`)) return;
     bookletPages = bookletPages.filter(p => p.id !== id);
     draftSections = page.sections.map(s => ({ ...s }));
     worksheetTitle = page.title || '';
