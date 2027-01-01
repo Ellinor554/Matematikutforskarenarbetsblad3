@@ -175,7 +175,7 @@ function loadSavedBooklet(id) {
     bookletPages = b.pages.map(p => ({ ...p }));
     pageCounter = bookletPages.length > 0 ? Math.max(...bookletPages.map(p => p.id)) : 0;
     persistDraft();
-    renderBookletSidebar(); renderSavedBooklets(); renderPreview(); applyZoom();
+    renderBookletSidebar(); renderSavedBooklets(); renderPreview(); generateWorksheet(); applyZoom();
 }
 
 function deleteSavedBooklet(id, event) {
@@ -292,7 +292,7 @@ function clearBooklet() {
     const rubrikInput = document.getElementById('worksheet-title-input');
     if (rubrikInput) rubrikInput.value = '';
     localStorage.removeItem('mk_draft');
-    renderBookletSidebar(); renderPreview(); updateBookletCounter(); updateSectionBtn(); applyZoom();
+    renderBookletSidebar(); renderPreview(); generateWorksheet(); updateBookletCounter(); updateSectionBtn(); applyZoom();
 }
 
 function printBooklet() { bookletPrintMode = true; window.print(); }
@@ -410,7 +410,7 @@ function renderPreview() {
             ${draftBodyHTML}
             <div class="absolute bottom-6 left-12 right-12 flex justify-between items-center text-[8px] text-gray-300 uppercase tracking-widest border-t pt-3">
                 <span>© Matematikutforskaren - Pedagogiskt material</span>
-                <span>Sida 1 av 1</span>
+                <span>Sida ${bookletPages.length + 1} av ${bookletPages.length + 1}</span>
                 <span id="page-date">${today}</span>
             </div>
         </div>`;
@@ -469,6 +469,7 @@ function addSectionToDraft() {
             draftSections.pop();
             currentSectionZoom = draftSections.length > 0 ? currentSectionZoom : 1.0;
             renderPreview(); applyZoom();
+            if (draftSections.length === 0) generateWorksheet();
             requestAnimationFrame(fitSectionsToPage);
             showToast('För trångt — lägg till i häfte och börja ny sida.');
         } else {
@@ -481,7 +482,7 @@ function addSectionToDraft() {
 function removeSectionFromDraft(id) {
     draftSections = draftSections.filter(s => s.id !== id);
     persistDraft();
-    renderPreview(); updateBookletCounter(); updateSectionBtn(); applyZoom();
+    renderPreview(); generateWorksheet(); updateBookletCounter(); updateSectionBtn(); applyZoom();
     if (draftSections.length > 0) requestAnimationFrame(fitSectionsToPage);
     else currentSectionZoom = 1.0;
 }
@@ -505,7 +506,7 @@ function addToBooklet() {
     const rubrikInput = document.getElementById('worksheet-title-input');
     if (rubrikInput) rubrikInput.value = '';
     persistDraft();
-    renderBookletSidebar(); renderPreview(); updateBookletCounter(); updateSectionBtn(); applyZoom();
+    renderBookletSidebar(); renderPreview(); generateWorksheet(); updateBookletCounter(); updateSectionBtn(); applyZoom();
 }
 
 function removeFromBooklet(id) {
@@ -630,6 +631,7 @@ window.updateAlgebraSettings   = algebra.updateAlgebraSettings;
 loadSavedBooklets();
 loadDraft();
 renderPreview();
+generateWorksheet();
 updateBookletCounter();
 renderBookletSidebar();
 renderSavedBooklets();
