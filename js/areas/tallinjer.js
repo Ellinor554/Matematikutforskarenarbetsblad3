@@ -104,11 +104,11 @@ function generateNumberLineTask(nlRangeSel) {
     }
 
     const dedupKey = `${modeIndex}:${windowStart}:${windowSteps}:${pointIndices.join(',')}`;
-    return { svg: `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;">${s}</svg>`, pointIndices, windowStart, step, decimal, dedupKey };
+    return { svg: `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto;max-width:100%;">${s}</svg>`, pointIndices, windowStart, step, decimal, dedupKey };
 }
 
 export function generate(container, answers, count) {
-    applyAdaptiveFlex(container, 'gap:20px;padding:4px 0;');
+    applyAdaptiveFlex(container, 'gap:20px;padding:4px 0;width:100%;overflow:hidden;');
     const nlRangeSel = document.getElementById('nl-range')?.value ?? 'mix';
     const seen = new Set();
 
