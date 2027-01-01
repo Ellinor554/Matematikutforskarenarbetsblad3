@@ -11,15 +11,9 @@
                 extend: {
                     colors: {
                         soft: {
-                            bg: '#f0ede6',
-                            surface: '#ffffff',
-                            text: '#1c2219',
-                            muted: '#9c9890',
-                            border: '#e0dcd4',
-                            green: '#4f7c75',
-                            greenLight: '#8bb39c',
-                            blue: '#5b80a5',
-                            yellow: '#dec894',
+                            bg: '#f0ede6', surface: '#ffffff', text: '#1c2219',
+                            muted: '#9c9890', border: '#e0dcd4', green: '#4f7c75',
+                            greenLight: '#8bb39c', blue: '#5b80a5', yellow: '#dec894',
                         }
                     }
                 }
@@ -30,146 +24,80 @@
 </head>
 <body class="flex h-screen w-full overflow-hidden" style="background:#e4e0d8;color:#1c2219;">
 
-    <!-- SIDEBAR -->
-    <aside id="main-sidebar" class="flex-shrink-0 flex flex-col no-print h-full" style="width:260px;background:#1a2e22;color:#f0ede6;">
-
-        <!-- Logo -->
-        <div style="padding:28px 24px 22px;border-bottom:1px solid rgba(255,255,255,0.08);">
+    <!-- LEFT SIDEBAR: Navigation -->
+    <aside id="main-sidebar" class="flex-shrink-0 flex flex-col no-print h-full" style="width:240px;background:#1a2e22;color:#f0ede6;">
+        <div style="padding:28px 22px 22px;border-bottom:1px solid rgba(255,255,255,0.08);">
             <div style="font-size:0.58rem;letter-spacing:0.4em;text-transform:uppercase;color:#c4a46b;font-weight:700;margin-bottom:8px;">Pedagogiskt verktyg</div>
             <div style="font-family:'Crimson Pro',serif;font-size:1.1rem;font-weight:700;color:#f0ede6;line-height:1;letter-spacing:0.06em;">MATEMATIK</div>
-            <div style="font-family:'Crimson Pro',serif;font-size:1.1rem;font-weight:400;color:rgba(240,237,230,0.55);line-height:1;letter-spacing:0.06em;margin-top:2px;">UTFORSKAREN</div>
-            <div style="font-size:0.58rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(240,237,230,0.3);margin-top:8px;">Arbetsblad · Lgr22</div>
+            <div style="font-family:'Crimson Pro',serif;font-size:1.1rem;font-weight:400;color:rgba(240,237,230,0.5);line-height:1;letter-spacing:0.06em;margin-top:2px;">UTFORSKAREN</div>
+            <div style="font-size:0.58rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(240,237,230,0.25);margin-top:8px;">Arbetsblad · Lgr22</div>
         </div>
 
-        <!-- Navigation -->
         <div class="flex-1 overflow-y-auto" style="padding:12px 0;">
-            <div style="font-size:0.58rem;font-weight:700;text-transform:uppercase;letter-spacing:0.28em;color:rgba(240,237,230,0.3);padding:8px 20px 6px;">Välj område</div>
+            <div style="font-size:0.58rem;font-weight:700;text-transform:uppercase;letter-spacing:0.28em;color:rgba(240,237,230,0.25);padding:8px 22px 6px;">Välj område</div>
 
             <div class="cat-group">
-                <button class="category-header" onclick="toggleCategory('taluppf')">
-                    <span>Taluppfattning</span>
-                    <span class="cat-chevron" id="chev-taluppf">▾</span>
-                </button>
+                <button class="category-header" onclick="toggleCategory('taluppf')"><span>Taluppfattning</span><span class="cat-chevron" id="chev-taluppf">▾</span></button>
                 <div class="category-items" id="cat-taluppf">
                     <button onclick="setArea('tallinjer')" id="btn-tallinjer" class="area-btn w-full text-left">Tallinjer</button>
                 </div>
             </div>
-
             <div class="cat-group">
-                <button class="category-header" onclick="toggleCategory('tid')">
-                    <span>Tid och statistik</span>
-                    <span class="cat-chevron" id="chev-tid">▾</span>
-                </button>
+                <button class="category-header" onclick="toggleCategory('tid')"><span>Tid och statistik</span><span class="cat-chevron" id="chev-tid">▾</span></button>
                 <div class="category-items" id="cat-tid">
                     <button onclick="setArea('klockan')" id="btn-klockan" class="area-btn w-full text-left">Klockan</button>
                 </div>
             </div>
-
             <div class="cat-group">
-                <button class="category-header" onclick="toggleCategory('de-fyra')">
-                    <span>De fyra räknesätten</span>
-                    <span class="cat-chevron" id="chev-de-fyra">▾</span>
-                </button>
+                <button class="category-header" onclick="toggleCategory('de-fyra')"><span>De fyra räknesätten</span><span class="cat-chevron" id="chev-de-fyra">▾</span></button>
                 <div class="category-items" id="cat-de-fyra">
                     <button onclick="setArea('räkning')" id="btn-räkning" class="area-btn w-full text-left">Uppställning</button>
                 </div>
             </div>
-
             <div class="cat-group">
-                <button class="category-header" onclick="toggleCategory('geometri')">
-                    <span>Geometri</span>
-                    <span class="cat-chevron" id="chev-geometri">▾</span>
-                </button>
+                <button class="category-header" onclick="toggleCategory('geometri')"><span>Geometri</span><span class="cat-chevron" id="chev-geometri">▾</span></button>
                 <div class="category-items" id="cat-geometri">
                     <button onclick="setArea('geometri_objekt')" id="btn-geometri_objekt" class="area-btn w-full text-left">Geometri</button>
                 </div>
             </div>
-
             <div class="cat-group">
-                <button class="category-header" onclick="toggleCategory('volym-skala')">
-                    <span>Volym, vikt och skala</span>
-                    <span class="cat-chevron" id="chev-volym-skala">▾</span>
-                </button>
+                <button class="category-header" onclick="toggleCategory('volym-skala')"><span>Volym, vikt och skala</span><span class="cat-chevron" id="chev-volym-skala">▾</span></button>
                 <div class="category-items" id="cat-volym-skala">
                     <button onclick="setArea('volym')" id="btn-volym" class="area-btn w-full text-left">Volym</button>
                     <button onclick="setArea('skala')" id="btn-skala" class="area-btn w-full text-left">Skala och längd</button>
                 </div>
             </div>
-
             <div class="cat-group">
-                <button class="category-header" onclick="toggleCategory('brak-dec')">
-                    <span>Bråk, decimaltal och procent</span>
-                    <span class="cat-chevron" id="chev-brak-dec">▾</span>
-                </button>
+                <button class="category-header" onclick="toggleCategory('brak-dec')"><span>Bråk, decimaltal och procent</span><span class="cat-chevron" id="chev-brak-dec">▾</span></button>
                 <div class="category-items" id="cat-brak-dec">
                     <button onclick="setArea('bråk')" id="btn-bråk" class="area-btn w-full text-left">Bråk och procent</button>
                     <button onclick="setArea('decimaltal')" id="btn-decimaltal" class="area-btn w-full text-left">Decimaltal</button>
                 </div>
             </div>
-
             <div class="cat-group">
-                <button class="category-header" onclick="toggleCategory('algebra')">
-                    <span>Algebra och samband</span>
-                    <span class="cat-chevron" id="chev-algebra">▾</span>
-                </button>
+                <button class="category-header" onclick="toggleCategory('algebra')"><span>Algebra och samband</span><span class="cat-chevron" id="chev-algebra">▾</span></button>
                 <div class="category-items" id="cat-algebra">
                     <button onclick="setArea('koordinater')" id="btn-koordinater" class="area-btn w-full text-left">Koordinatsystem</button>
                 </div>
             </div>
         </div>
-
-        <!-- Bottom: Häfte -->
-        <div style="border-top:1px solid rgba(255,255,255,0.08);padding:16px 20px;flex-shrink:0;">
-            <div style="font-size:0.58rem;font-weight:700;text-transform:uppercase;letter-spacing:0.28em;color:rgba(240,237,230,0.3);margin-bottom:14px;">Häfteinställningar</div>
-
-            <!-- Försättsblad -->
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-                <button id="cover-toggle-btn" role="switch" aria-checked="false" onclick="toggleCoverPage()"
-                    style="position:relative;width:36px;height:20px;border-radius:10px;border:none;cursor:pointer;background:rgba(255,255,255,0.12);transition:background 0.2s;flex-shrink:0;padding:0;">
-                    <span id="cover-toggle-knob" style="position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:rgba(240,237,230,0.5);transition:left 0.2s;"></span>
-                </button>
-                <label style="font-size:0.8rem;color:rgba(240,237,230,0.6);cursor:pointer;user-select:none;">Försättsblad</label>
-            </div>
-            <div id="cover-title-row" style="display:none;margin-bottom:14px;">
-                <input type="text" id="cover-title-input" placeholder="Titel för häftet…"
-                    oninput="coverPageTitle = this.value; renderPreview(); applyZoom();"
-                    style="width:100%;padding:7px 10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:7px;font-size:0.8rem;color:#f0ede6;box-sizing:border-box;outline:none;" />
-            </div>
-
-            <!-- Booklet list -->
-            <div style="font-size:0.58rem;font-weight:700;text-transform:uppercase;letter-spacing:0.28em;color:rgba(240,237,230,0.3);margin-bottom:8px;">Häfte</div>
-            <div id="booklet-list" style="max-height:110px;overflow-y:auto;">
-                <p style="font-size:0.75rem;color:rgba(240,237,230,0.3);font-style:italic;padding:2px 4px;">Inga sidor tillagda.</p>
-            </div>
-        </div>
     </aside>
 
     <!-- SETTINGS PANEL -->
-    <main class="flex-shrink-0 no-print h-full flex flex-col" style="width:300px;background:#f5f0e8;border-right:1px solid #ddd8cf;overflow:hidden;">
-        <div style="padding:32px 28px 24px;border-bottom:1px solid #ddd8cf;flex-shrink:0;">
-            <div style="font-size:0.58rem;letter-spacing:0.35em;text-transform:uppercase;color:#c4a46b;font-weight:600;margin-bottom:12px;">Inställningar</div>
+    <main class="flex-shrink-0 no-print h-full flex flex-col" style="width:280px;background:#f5f0e8;border-right:1px solid #ddd8cf;overflow:hidden;">
+        <div style="padding:28px 24px 20px;border-bottom:1px solid #ddd8cf;flex-shrink:0;">
+            <div style="font-size:0.58rem;letter-spacing:0.35em;text-transform:uppercase;color:#c4a46b;font-weight:600;margin-bottom:10px;">Inställningar</div>
             <div id="settings-title" style="font-family:'Crimson Pro',serif;font-size:1.5rem;font-weight:400;color:#1c2219;line-height:1.1;">Uppställning</div>
         </div>
-
-        <div id="area-settings" class="flex-1" style="padding:24px 28px;overflow-y:auto;"></div>
-
-        <div style="padding:16px 28px 24px;border-top:1px solid #ddd8cf;flex-shrink:0;display:flex;flex-direction:column;gap:8px;">
-            <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ddd8cf;">
-                <input type="checkbox" id="facit-single" style="width:15px;height:15px;cursor:pointer;accent-color:#1a2e22;flex-shrink:0;" />
-                <label for="facit-single" style="font-size:0.8rem;font-weight:400;color:#6b6a66;cursor:pointer;">Bifoga facit vid utskrift</label>
-            </div>
-            <button onclick="addToBooklet()"
-                style="width:100%;background:#1a2e22;color:#f0ede6;border:none;border-radius:3px;font-weight:600;font-size:0.75rem;padding:13px 0;cursor:pointer;letter-spacing:0.12em;text-transform:uppercase;transition:filter 0.15s;margin-top:4px;"
-                onmouseover="this.style.filter='brightness(1.25)'" onmouseout="this.style.filter='brightness(1)'">
-                Lägg till i häfte
-            </button>
+        <div id="area-settings" class="flex-1" style="padding:20px 24px;overflow-y:auto;"></div>
+        <div style="padding:14px 24px 20px;border-top:1px solid #ddd8cf;flex-shrink:0;display:flex;flex-direction:column;gap:7px;">
             <button onclick="generateWorksheet()"
-                style="width:100%;background:transparent;color:#6b6a66;border:1px solid #ddd8cf;border-radius:3px;font-weight:400;font-size:0.78rem;padding:11px 0;cursor:pointer;transition:background 0.15s;letter-spacing:0.04em;"
+                style="width:100%;background:transparent;color:#6b6a66;border:1px solid #ddd8cf;border-radius:2px;font-weight:400;font-size:0.78rem;padding:11px 0;cursor:pointer;transition:background 0.15s;letter-spacing:0.04em;"
                 onmouseover="this.style.background='#ede9e0'" onmouseout="this.style.background='transparent'">
                 Generera nytt
             </button>
             <button onclick="window.print()"
-                style="width:100%;background:transparent;color:#aaa8a4;border:none;font-weight:400;font-size:0.75rem;padding:8px 0;cursor:pointer;letter-spacing:0.06em;text-transform:uppercase;"
+                style="width:100%;background:transparent;color:#aaa8a4;border:none;font-weight:400;font-size:0.75rem;padding:7px 0;cursor:pointer;letter-spacing:0.06em;text-transform:uppercase;"
                 onmouseover="this.style.color='#6b6a66'" onmouseout="this.style.color='#aaa8a4'">
                 Skriv ut / PDF
             </button>
@@ -177,38 +105,92 @@
     </main>
 
     <!-- PREVIEW AREA -->
-    <section class="flex-1 print-container relative" style="overflow:auto;min-width:0;background:#e4e0d8;padding:36px 268px 36px 36px;display:flex;flex-direction:column;align-items:center;">
+    <section class="flex-1 print-container relative" style="overflow:auto;min-width:0;background:#e4e0d8;padding:36px;display:flex;flex-direction:column;align-items:center;">
         <div id="preview-container" class="flex flex-col items-center w-full" style="transform-origin:top center;"></div>
     </section>
 
+    <!-- RIGHT PANEL: Häfte -->
+    <aside class="flex-shrink-0 no-print h-full flex flex-col" style="width:240px;background:#1a2e22;color:#f0ede6;border-left:1px solid rgba(255,255,255,0.05);">
+
+        <!-- Header -->
+        <div style="padding:28px 22px 20px;border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0;">
+            <div style="font-size:0.58rem;letter-spacing:0.4em;text-transform:uppercase;color:#c4a46b;font-weight:700;margin-bottom:8px;">Häfte</div>
+            <div id="booklet-counter" style="font-family:'Crimson Pro',serif;font-size:1.3rem;font-weight:400;color:#f0ede6;line-height:1.1;">0 sidor</div>
+        </div>
+
+        <!-- Försättsblad -->
+        <div style="padding:16px 22px;border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0;">
+            <div style="font-size:0.58rem;font-weight:700;text-transform:uppercase;letter-spacing:0.28em;color:rgba(240,237,230,0.3);margin-bottom:10px;">Försättsblad</div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                <button id="cover-toggle-btn" role="switch" aria-checked="false" onclick="toggleCoverPage()"
+                    style="position:relative;width:34px;height:18px;border-radius:9px;border:none;cursor:pointer;background:rgba(255,255,255,0.12);transition:background 0.2s;flex-shrink:0;padding:0;">
+                    <span id="cover-toggle-knob" style="position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:rgba(240,237,230,0.5);transition:left 0.2s;"></span>
+                </button>
+                <label style="font-size:0.8rem;color:rgba(240,237,230,0.55);cursor:pointer;user-select:none;">Aktivera försättsblad</label>
+            </div>
+            <div id="cover-title-row" style="display:none;">
+                <input type="text" id="cover-title-input" placeholder="Titel för häftet…"
+                    oninput="coverPageTitle = this.value; renderPreview(); applyZoom();"
+                    style="width:100%;padding:6px 8px;background:rgba(255,255,255,0.07);border:none;border-bottom:1px solid rgba(255,255,255,0.15);font-size:0.8rem;color:#f0ede6;box-sizing:border-box;outline:none;" />
+            </div>
+        </div>
+
+        <!-- Lägg till + facit -->
+        <div style="padding:16px 22px;border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0;">
+            <div style="display:flex;align-items:center;gap:9px;margin-bottom:12px;">
+                <input type="checkbox" id="facit-single" style="width:14px;height:14px;cursor:pointer;accent-color:#c4a46b;flex-shrink:0;" />
+                <label for="facit-single" style="font-size:0.78rem;color:rgba(240,237,230,0.5);cursor:pointer;">Bifoga facit vid utskrift</label>
+            </div>
+            <button onclick="addToBooklet()"
+                style="width:100%;background:#c4a46b;color:#1a2e22;border:none;border-radius:2px;font-weight:700;font-size:0.72rem;padding:11px 0;cursor:pointer;letter-spacing:0.1em;text-transform:uppercase;transition:filter 0.15s;"
+                onmouseover="this.style.filter='brightness(1.1)'" onmouseout="this.style.filter='brightness(1)'">
+                Lägg till i häfte
+            </button>
+        </div>
+
+        <!-- Sidor i häftet -->
+        <div style="padding:16px 22px;border-bottom:1px solid rgba(255,255,255,0.08);flex:1;overflow-y:auto;min-height:60px;">
+            <div style="font-size:0.58rem;font-weight:700;text-transform:uppercase;letter-spacing:0.28em;color:rgba(240,237,230,0.3);margin-bottom:8px;">Sidor</div>
+            <div id="booklet-list">
+                <p style="font-size:0.75rem;color:rgba(240,237,230,0.3);font-style:italic;padding:2px 0;">Inga sidor tillagda.</p>
+            </div>
+        </div>
+
+        <!-- Skriv ut + rensa -->
+        <div style="padding:14px 22px;border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0;display:flex;flex-direction:column;gap:7px;">
+            <div style="display:flex;align-items:center;gap:9px;margin-bottom:4px;">
+                <input type="checkbox" id="facit-booklet" style="width:14px;height:14px;cursor:pointer;accent-color:#c4a46b;flex-shrink:0;" />
+                <label for="facit-booklet" style="font-size:0.78rem;color:rgba(240,237,230,0.5);cursor:pointer;">Inkludera facit</label>
+            </div>
+            <button onclick="printBooklet()"
+                style="width:100%;background:rgba(255,255,255,0.1);color:#f0ede6;border:none;border-radius:2px;font-weight:600;font-size:0.72rem;padding:10px 0;cursor:pointer;letter-spacing:0.1em;text-transform:uppercase;transition:background 0.15s;"
+                onmouseover="this.style.background='rgba(255,255,255,0.18)'" onmouseout="this.style.background='rgba(255,255,255,0.1)'">
+                Skriv ut häfte
+            </button>
+            <button onclick="clearBooklet()"
+                style="width:100%;background:transparent;color:rgba(240,237,230,0.3);border:none;font-weight:400;font-size:0.72rem;padding:5px 0;cursor:pointer;letter-spacing:0.06em;text-transform:uppercase;transition:color 0.15s;"
+                onmouseover="this.style.color='rgba(240,237,230,0.7)'" onmouseout="this.style.color='rgba(240,237,230,0.3)'">
+                Rensa allt
+            </button>
+        </div>
+
+        <!-- Mina häften -->
+        <div style="padding:16px 22px;flex-shrink:0;overflow-y:auto;max-height:200px;">
+            <div style="font-size:0.58rem;font-weight:700;text-transform:uppercase;letter-spacing:0.28em;color:rgba(240,237,230,0.3);margin-bottom:8px;">Mina häften</div>
+            <div id="saved-booklets-list">
+                <p style="font-size:0.75rem;color:rgba(240,237,230,0.3);font-style:italic;padding:2px 0;">Inga sparade häften ännu.</p>
+            </div>
+        </div>
+    </aside>
+
     <!-- ZOOM CONTROLS -->
-    <div class="no-print" style="position:fixed;bottom:28px;right:calc(28px + 210px + 16px);z-index:60;display:flex;align-items:center;gap:2px;background:#f5f0e8;border:1px solid #ddd8cf;padding:4px 8px;">
-        <button onclick="adjustZoom(-0.1)" title="Zooma ut" style="width:26px;height:26px;border:none;background:transparent;font-size:1rem;cursor:pointer;color:#9c9890;display:flex;align-items:center;justify-content:center;font-weight:400;transition:color 0.15s;" onmouseover="this.style.color='#1c2219'" onmouseout="this.style.color='#9c9890'">−</button>
-        <button onclick="resetZoom()" title="Återställ zoom" id="zoom-label" style="min-width:42px;height:26px;border:none;background:transparent;font-size:0.65rem;font-weight:600;cursor:pointer;color:#9c9890;text-transform:uppercase;letter-spacing:0.1em;" onmouseover="this.style.color='#1c2219'" onmouseout="this.style.color='#9c9890'">100%</button>
-        <button onclick="adjustZoom(0.1)" title="Zooma in" style="width:26px;height:26px;border:none;background:transparent;font-size:1rem;cursor:pointer;color:#9c9890;display:flex;align-items:center;justify-content:center;font-weight:400;transition:color 0.15s;" onmouseover="this.style.color='#1c2219'" onmouseout="this.style.color='#9c9890'">+</button>
+    <div class="no-print" style="position:fixed;bottom:24px;left:50%;transform:translateX(calc(-50% + 140px));z-index:60;display:flex;align-items:center;gap:2px;background:#1a2e22;border:1px solid rgba(255,255,255,0.1);padding:4px 10px;">
+        <button onclick="adjustZoom(-0.1)" title="Zooma ut" style="width:24px;height:24px;border:none;background:transparent;font-size:1rem;cursor:pointer;color:rgba(240,237,230,0.4);display:flex;align-items:center;justify-content:center;transition:color 0.15s;" onmouseover="this.style.color='#f0ede6'" onmouseout="this.style.color='rgba(240,237,230,0.4)'">−</button>
+        <button onclick="resetZoom()" title="Återställ zoom" id="zoom-label" style="min-width:40px;height:24px;border:none;background:transparent;font-size:0.63rem;font-weight:600;cursor:pointer;color:rgba(240,237,230,0.4);text-transform:uppercase;letter-spacing:0.1em;transition:color 0.15s;" onmouseover="this.style.color='#f0ede6'" onmouseout="this.style.color='rgba(240,237,230,0.4)'">100%</button>
+        <button onclick="adjustZoom(0.1)" title="Zooma in" style="width:24px;height:24px;border:none;background:transparent;font-size:1rem;cursor:pointer;color:rgba(240,237,230,0.4);display:flex;align-items:center;justify-content:center;transition:color 0.15s;" onmouseover="this.style.color='#f0ede6'" onmouseout="this.style.color='rgba(240,237,230,0.4)'">+</button>
     </div>
 
     <script type="module" src="js/app.js"></script>
-
-    <!-- BOOKLET CONTROL CENTER -->
-    <div id="booklet-controls" class="no-print" style="position:fixed;bottom:28px;right:28px;z-index:50;background:#f5f0e8;border:1px solid #ddd8cf;padding:20px 22px;min-width:210px;display:flex;flex-direction:column;gap:10px;">
-        <div style="font-size:0.58rem;font-weight:600;color:#c4a46b;text-transform:uppercase;letter-spacing:0.3em;">Häfte</div>
-        <div id="booklet-counter" style="font-family:'Crimson Pro',serif;font-size:1.3rem;font-weight:400;color:#1c2219;line-height:1;border-bottom:1px solid #ddd8cf;padding-bottom:10px;">Häfte: 0 sidor</div>
-        <div style="display:flex;align-items:center;gap:10px;">
-            <input type="checkbox" id="facit-booklet" style="width:15px;height:15px;cursor:pointer;accent-color:#1a2e22;flex-shrink:0;" />
-            <label for="facit-booklet" style="font-size:0.8rem;font-weight:400;color:#6b6a66;cursor:pointer;">Inkludera facit</label>
-        </div>
-        <button onclick="printBooklet()"
-            style="width:100%;background:#1a2e22;color:#f0ede6;border:none;border-radius:2px;font-weight:600;font-size:0.72rem;padding:12px 0;cursor:pointer;letter-spacing:0.12em;text-transform:uppercase;transition:filter 0.15s;"
-            onmouseover="this.style.filter='brightness(1.25)'" onmouseout="this.style.filter='brightness(1)'">
-            Skriv ut häfte
-        </button>
-        <button onclick="clearBooklet()"
-            style="width:100%;background:transparent;color:#aaa8a4;border:none;font-weight:400;font-size:0.72rem;padding:6px 0;cursor:pointer;letter-spacing:0.06em;text-transform:uppercase;transition:color 0.15s;"
-            onmouseover="this.style.color='#6b6a66'" onmouseout="this.style.color='#aaa8a4'">
-            Rensa allt
-        </button>
-    </div>
 
     <!-- FACIT PAGE (print-only) -->
     <div id="facit-page-container" class="facit-page"></div>

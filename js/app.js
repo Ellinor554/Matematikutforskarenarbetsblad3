@@ -94,16 +94,106 @@ function renderCoverPage() {
     </div>`;
 }
 
+// ── Persistence ──────────────────────────────────────────────────────────────
+let savedBooklets = [];
+
+function persistDraft() {
+    try {
+        localStorage.setItem('mk_draft', JSON.stringify({ pages: bookletPages, pageCounter }));
+    } catch (e) {}
+}
+
+function loadDraft() {
+    try {
+        const data = JSON.parse(localStorage.getItem('mk_draft') || 'null');
+        if (data?.pages?.length > 0) {
+            bookletPages = data.pages;
+            pageCounter = data.pageCounter || data.pages.length;
+        }
+    } catch (e) {}
+}
+
+function loadSavedBooklets() {
+    try {
+        savedBooklets = JSON.parse(localStorage.getItem('mk_saved') || '[]');
+    } catch (e) { savedBooklets = []; }
+}
+
+function persistSavedBooklets() {
+    try {
+        localStorage.setItem('mk_saved', JSON.stringify(savedBooklets));
+    } catch (e) {}
+}
+
+function archiveCurrentBooklet() {
+    if (bookletPages.length === 0) return;
+    const firstName = bookletPages[0]?.title || 'Häfte';
+    const name = coverPageTitle?.trim() ||
+        (bookletPages.length === 1 ? firstName : `${firstName} +${bookletPages.length - 1}`);
+    savedBooklets.unshift({
+        id: Date.now(), name,
+        savedAt: new Date().toLocaleDateString('sv-SE'),
+        pageCount: bookletPages.length,
+        pages: bookletPages.map(p => ({ ...p }))
+    });
+    if (savedBooklets.length > 15) savedBooklets.length = 15;
+    persistSavedBooklets();
+    renderSavedBooklets();
+}
+
+function loadSavedBooklet(id) {
+    const b = savedBooklets.find(x => x.id === id);
+    if (!b) return;
+    if (bookletPages.length > 0 && !confirm(`Ersätt nuvarande häfte med "${b.name}"?`)) return;
+    bookletPages = b.pages.map(p => ({ ...p }));
+    pageCounter = bookletPages.length > 0 ? Math.max(...bookletPages.map(p => p.id)) : 0;
+    persistDraft();
+    renderBookletSidebar(); renderSavedBooklets(); renderPreview(); applyZoom();
+    updateSettingsUI(currentArea); generateWorksheet();
+}
+
+function deleteSavedBooklet(id, event) {
+    event.stopPropagation();
+    savedBooklets = savedBooklets.filter(b => b.id !== id);
+    persistSavedBooklets();
+    renderSavedBooklets();
+}
+
+function renderSavedBooklets() {
+    const el = document.getElementById('saved-booklets-list');
+    if (!el) return;
+    if (savedBooklets.length === 0) {
+        el.innerHTML = '<p style="font-size:0.75rem;color:rgba(240,237,230,0.3);font-style:italic;padding:2px 4px;">Inga sparade häften ännu.</p>';
+        return;
+    }
+    el.innerHTML = savedBooklets.map(b => `
+        <div onclick="loadSavedBooklet(${b.id})"
+             style="display:flex;align-items:flex-start;justify-content:space-between;padding:7px 4px;border-radius:4px;cursor:pointer;gap:6px;"
+             onmouseover="this.style.background='rgba(255,255,255,0.06)'"
+             onmouseout="this.style.background='transparent'">
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:0.8rem;color:rgba(240,237,230,0.7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${b.name}</div>
+                <div style="font-size:0.63rem;color:rgba(240,237,230,0.3);margin-top:2px;letter-spacing:0.03em;">${b.savedAt} · ${b.pageCount} ${b.pageCount === 1 ? 'sida' : 'sidor'}</div>
+            </div>
+            <button onclick="deleteSavedBooklet(${b.id}, event)"
+                    style="border:none;background:transparent;cursor:pointer;color:rgba(240,237,230,0.2);font-size:0.72rem;flex-shrink:0;padding:0;line-height:1;margin-top:2px;"
+                    onmouseover="this.style.color='#e57373'" onmouseout="this.style.color='rgba(240,237,230,0.2)'"
+                    title="Ta bort">&#x2715;</button>
+        </div>`).join('');
+}
+
 // ── Booklet ──────────────────────────────────────────────────────────────────
 function updateBookletCounter() {
     const el = document.getElementById('booklet-counter');
-    if (el) { const n = bookletPages.length; el.textContent = `Häfte: ${n} ${n === 1 ? 'sida' : 'sidor'}`; }
+    if (el) { const n = bookletPages.length; el.textContent = `${n} ${n === 1 ? 'sida' : 'sidor'}`; }
 }
 
 function clearBooklet() {
     if (bookletPages.length === 0) return;
-    if (!confirm('Vill du verkligen rensa alla sidor i häftet?')) return;
+    if (!confirm('Rensa häftet? Det sparas automatiskt i Mina häften.')) return;
+    archiveCurrentBooklet();
     bookletPages = []; pageCounter = 0;
+    localStorage.removeItem('mk_draft');
     renderBookletSidebar(); renderPreview(); applyZoom();
     updateSettingsUI(currentArea); generateWorksheet();
 }
@@ -242,12 +332,14 @@ function addToBooklet() {
         contentClass: contentArea.className, contentStyle: contentArea.style.cssText,
         contentHTML: contentArea.innerHTML, answers: currentAnswers.slice()
     });
+    persistDraft();
     renderBookletSidebar(); renderPreview(); applyZoom();
     updateSettingsUI(currentArea); generateWorksheet();
 }
 
 function removeFromBooklet(id) {
     bookletPages = bookletPages.filter(p => p.id !== id);
+    persistDraft();
     renderBookletSidebar(); renderPreview(); applyZoom();
     updateSettingsUI(currentArea); generateWorksheet();
 }
@@ -293,7 +385,7 @@ function applyZoom() {
     zoomContainer.style.transform = `scale(${cssScale})`;
     const h = zoomContainer.offsetHeight, w = zoomContainer.offsetWidth;
     zoomContainer.style.marginBottom = `${h * (cssScale - 1)}px`;
-    zoomContainer.style.marginRight = `${(w * (cssScale - 1)) / 2}px`;
+    zoomContainer.style.marginRight = '0';
     document.getElementById('zoom-label').textContent = Math.round(zoomLevel * 100) + '%';
 }
 
@@ -315,6 +407,8 @@ window.generateWorksheet       = generateWorksheet;
 window.addToBooklet            = addToBooklet;
 window.removeFromBooklet       = removeFromBooklet;
 window.clearBooklet            = clearBooklet;
+window.loadSavedBooklet        = loadSavedBooklet;
+window.deleteSavedBooklet      = deleteSavedBooklet;
 window.printBooklet            = printBooklet;
 window.toggleCoverPage         = toggleCoverPage;
 window.adjustZoom              = adjustZoom;
@@ -331,7 +425,11 @@ window.updateSkalaScales       = skala.updateSkalaScales;
 window.updateGeometriSettings  = geometri.updateGeometriSettings;
 
 // ── Init ─────────────────────────────────────────────────────────────────────
+loadSavedBooklets();
+loadDraft();
 renderPreview();
 setArea('räkning');
 updateBookletCounter();
+renderBookletSidebar();
+renderSavedBooklets();
 applyZoom();
