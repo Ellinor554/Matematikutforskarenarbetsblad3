@@ -200,6 +200,18 @@ function renderSavedBooklets() {
 }
 
 // ── Booklet ──────────────────────────────────────────────────────────────────
+function fitSectionsToPage() {
+    const wrapper = document.getElementById('sections-scale-wrapper');
+    const container = document.getElementById('sections-flex-container');
+    if (!wrapper || !container) return;
+    wrapper.style.zoom = '1';
+    const available = container.clientHeight;
+    const natural = wrapper.scrollHeight;
+    if (natural > available && available > 0) {
+        wrapper.style.zoom = String((available / natural).toFixed(4));
+    }
+}
+
 function totalDraftTasks() {
     return draftSections.reduce((sum, s) => sum + (s.answers?.length || 0), 0);
 }
@@ -323,7 +335,8 @@ function renderPreview() {
 
     const draftBodyHTML = draftSections.length === 0
         ? `<div id="content-area" style="flex:1;min-height:0;"></div>`
-        : `<div style="flex:1;min-height:0;overflow:auto;">` +
+        : `<div id="sections-flex-container" style="flex:1;min-height:0;overflow:hidden;">` +
+          `<div id="sections-scale-wrapper">` +
           draftSections.map((s, i) => `
             <div style="position:relative;${i > 0 ? 'margin-top:14px;padding-top:14px;border-top:1.5px solid #e8e3db;' : ''}">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -331,7 +344,7 @@ function renderPreview() {
                     <button onclick="removeSectionFromDraft(${s.id})" style="border:none;background:transparent;cursor:pointer;color:#bbb;font-size:0.65rem;padding:0;line-height:1;transition:color 0.15s;" onmouseover="this.style.color='#b04040'" onmouseout="this.style.color='#bbb'" title="Ta bort">&#x2715;</button>
                 </div>
                 <div class="${s.contentClass}" style="${s.contentStyle}">${s.contentHTML}</div>
-            </div>`).join('') + `</div>`;
+            </div>`).join('') + `</div></div>`;
 
     html += `
         <div class="a4-page draft-page">
@@ -395,6 +408,7 @@ function addSectionToDraft() {
     });
     persistDraft();
     renderPreview(); updateBookletCounter(); updateSectionBtn(); applyZoom();
+    requestAnimationFrame(fitSectionsToPage);
 }
 
 function removeSectionFromDraft(id) {
@@ -402,6 +416,7 @@ function removeSectionFromDraft(id) {
     persistDraft();
     renderPreview(); updateBookletCounter(); updateSectionBtn(); applyZoom();
     if (draftSections.length === 0) { updateSettingsUI(currentArea); generateWorksheet(); }
+    else requestAnimationFrame(fitSectionsToPage);
 }
 
 function addToBooklet() {
