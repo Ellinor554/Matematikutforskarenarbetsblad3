@@ -405,11 +405,17 @@ function renderBookletSidebar() {
         <div style="display:flex;align-items:center;justify-content:space-between;padding:5px 4px;border-radius:5px;"
              onmouseover="this.style.background='rgba(255,255,255,0.06)'"
              onmouseout="this.style.background='transparent'">
-            <span style="font-size:0.75rem;color:rgba(240,237,230,0.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${i + 1}. ${page.title}</span>
-            <button onclick="removeFromBooklet(${page.id})"
-                    style="border:none;background:transparent;cursor:pointer;color:rgba(240,237,230,0.25);font-size:0.72rem;margin-left:6px;flex-shrink:0;padding:0;line-height:1;"
+            <span style="font-size:0.75rem;color:rgba(240,237,230,0.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${i + 1}. ${page.title}</span>
+            <div style="display:flex;gap:6px;flex-shrink:0;margin-left:6px;">
+                ${page.sections?.length ? `<button onclick="editBookletPage(${page.id})"
+                    style="border:none;background:transparent;cursor:pointer;color:rgba(240,237,230,0.25);font-size:0.72rem;padding:0;line-height:1;"
+                    onmouseover="this.style.color='#c4a46b'" onmouseout="this.style.color='rgba(240,237,230,0.25)'"
+                    title="Redigera">&#x270E;</button>` : ''}
+                <button onclick="removeFromBooklet(${page.id})"
+                    style="border:none;background:transparent;cursor:pointer;color:rgba(240,237,230,0.25);font-size:0.72rem;padding:0;line-height:1;"
                     onmouseover="this.style.color='#e57373'" onmouseout="this.style.color='rgba(240,237,230,0.25)'"
                     title="Ta bort">&#x2715;</button>
+            </div>
         </div>`).join('');
     updateBookletCounter();
 }
@@ -473,7 +479,7 @@ function addToBooklet() {
             <div class="${s.contentClass}" style="${s.contentStyle}">${s.contentHTML}</div>
         </div>`).join('');
     const allAnswers = draftSections.flatMap(s => s.answers);
-    bookletPages.push({ id: pageCounter, title, contentClass: '', contentStyle: '', contentHTML: combinedHTML, answers: allAnswers });
+    bookletPages.push({ id: pageCounter, title, contentClass: '', contentStyle: '', contentHTML: combinedHTML, answers: allAnswers, sections: draftSections.map(s => ({ ...s })) });
     draftSections = [];
     worksheetTitle = '';
     currentSectionZoom = 1.0;
@@ -487,6 +493,21 @@ function removeFromBooklet(id) {
     bookletPages = bookletPages.filter(p => p.id !== id);
     persistDraft();
     renderBookletSidebar(); renderPreview(); applyZoom();
+}
+
+function editBookletPage(id) {
+    const page = bookletPages.find(p => p.id === id);
+    if (!page || !page.sections?.length) return;
+    if (draftSections.length > 0 && !confirm('Det finns ett pågående arbetsblad. Vill du ersätta det med den valda sidan?')) return;
+    bookletPages = bookletPages.filter(p => p.id !== id);
+    draftSections = page.sections.map(s => ({ ...s }));
+    worksheetTitle = page.title || '';
+    currentSectionZoom = 1.0;
+    const rubrikInput = document.getElementById('worksheet-title-input');
+    if (rubrikInput) rubrikInput.value = worksheetTitle;
+    persistDraft();
+    renderBookletSidebar(); renderPreview(); updateBookletCounter(); updateSectionBtn(); applyZoom();
+    requestAnimationFrame(fitSectionsToPage);
 }
 
 // ── Area switching ───────────────────────────────────────────────────────────
@@ -562,6 +583,7 @@ window.setTaskCount            = function(v) { taskCount = Math.max(1, parseInt(
 window.updateSectionBtn        = updateSectionBtn;
 window.addToBooklet            = addToBooklet;
 window.removeFromBooklet       = removeFromBooklet;
+window.editBookletPage         = editBookletPage;
 window.clearBooklet            = clearBooklet;
 window.loadSavedBooklet        = loadSavedBooklet;
 window.deleteSavedBooklet      = deleteSavedBooklet;
