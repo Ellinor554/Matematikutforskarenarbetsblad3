@@ -17,8 +17,11 @@ svg { max-width: 100%; height: auto; }
         box-shadow: none !important; border: none !important;
         width: 210mm !important; height: 297mm !important;
         margin: 0 auto !important; padding: 20mm !important;
+        overflow: hidden !important;
         page-break-after: always;
     }
+    #sections-flex-container { overflow: hidden !important; }
+    #sections-scale-wrapper { overflow: hidden !important; }
     body.printing-booklet .draft-page { display: none !important; }
 }
 

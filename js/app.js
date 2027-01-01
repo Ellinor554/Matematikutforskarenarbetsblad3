@@ -42,7 +42,14 @@ let coverPageEnabled = false;
 let coverPageTitle = '';
 let draftSections = [];
 let taskCount = 6;
+let worksheetTitle = '';
+let currentSectionZoom = 1.0;
 const MAX_TASKS_PER_PAGE = 20;
+
+const AREA_DEFAULT_COUNTS = {
+    'räkning': 12, 'decimaltal': 12, 'bråk': 8, 'tallinjer': 6,
+    'volym': 6, 'skala': 4, 'geometri_objekt': 6, 'klockan': 4, 'koordinater': 2,
+};
 
 // ── Category navigation ──────────────────────────────────────────────────────
 function toggleCategory(id) {
@@ -107,10 +114,7 @@ function persistDraft() {
 }
 
 function loadDraft() {
-    try {
-        const data = JSON.parse(localStorage.getItem('mk_draft') || 'null');
-        if (data?.pages?.length > 0) { bookletPages = data.pages; pageCounter = data.pageCounter || data.pages.length; }
-    } catch (e) {}
+    // Always start fresh — saved booklets are accessed via "Mina häften"
 }
 
 function loadSavedBooklets() {
@@ -149,7 +153,6 @@ function loadSavedBooklet(id) {
     pageCounter = bookletPages.length > 0 ? Math.max(...bookletPages.map(p => p.id)) : 0;
     persistDraft();
     renderBookletSidebar(); renderSavedBooklets(); renderPreview(); applyZoom();
-    updateSettingsUI(currentArea); generateWorksheet();
 }
 
 function deleteSavedBooklet(id, event) {
@@ -207,9 +210,17 @@ function fitSectionsToPage() {
     wrapper.style.zoom = '1';
     const available = container.clientHeight;
     const natural = wrapper.scrollHeight;
+    const tightMsg = document.getElementById('section-tight-msg');
     if (natural > available && available > 0) {
-        wrapper.style.zoom = String((available / natural).toFixed(4));
+        const ratio = available / natural;
+        wrapper.style.zoom = String(ratio.toFixed(4));
+        currentSectionZoom = ratio;
+        if (tightMsg) tightMsg.style.display = ratio < 0.90 ? 'block' : 'none';
+    } else {
+        currentSectionZoom = 1.0;
+        if (tightMsg) tightMsg.style.display = 'none';
     }
+    updateSectionBtn();
 }
 
 function totalDraftTasks() {
@@ -220,13 +231,20 @@ function updateSectionBtn() {
     const btn = document.getElementById('add-section-btn');
     const msg = document.getElementById('section-limit-msg');
     if (!btn) return;
-    const full = totalDraftTasks() >= MAX_TASKS_PER_PAGE;
+    const tasksFull = totalDraftTasks() >= MAX_TASKS_PER_PAGE;
+    const tooTight = currentSectionZoom < 0.85;
+    const full = tasksFull || tooTight;
     const hovering = btn.dataset.hover === '1';
     btn.disabled = full;
     btn.style.opacity = full ? '0.35' : '1';
     btn.style.cursor = full ? 'not-allowed' : 'pointer';
     btn.style.background = full ? '#888' : (hovering ? '#243d2e' : '#1a2e22');
-    if (msg) msg.style.display = full ? 'block' : 'none';
+    if (msg) {
+        msg.style.display = full ? 'block' : 'none';
+        if (full) msg.textContent = tooTight
+            ? 'För trångt — lägg till i häfte och börja ny sida.'
+            : 'Sidan är full — lägg till i häfte och börja ny sida.';
+    }
 }
 
 function updateBookletCounter() {
@@ -246,9 +264,12 @@ function clearBooklet() {
     if (!confirm('Rensa allt? Häftet sparas automatiskt i Mina häften.')) return;
     if (bookletPages.length > 0) archiveCurrentBooklet();
     bookletPages = []; pageCounter = 0; draftSections = [];
+    worksheetTitle = '';
+    currentSectionZoom = 1.0;
+    const rubrikInput = document.getElementById('worksheet-title-input');
+    if (rubrikInput) rubrikInput.value = '';
     localStorage.removeItem('mk_draft');
     renderBookletSidebar(); renderPreview(); updateBookletCounter(); updateSectionBtn(); applyZoom();
-    updateSettingsUI(currentArea); generateWorksheet();
 }
 
 function printBooklet() { bookletPrintMode = true; window.print(); }
@@ -346,11 +367,16 @@ function renderPreview() {
                 <div class="${s.contentClass}" style="${s.contentStyle}">${s.contentHTML}</div>
             </div>`).join('') + `</div></div>`;
 
+    const autoTitle = draftSections.length === 0
+        ? 'Arbetsblad'
+        : [...new Set(draftSections.map(s => s.title))].join(' + ');
+    const draftTitle = worksheetTitle.trim() || autoTitle;
+
     html += `
         <div class="a4-page draft-page">
             <div class="flex justify-between items-start border-b-2 border-gray-100 pb-4 mb-6">
                 <div>
-                    <h2 id="paper-title" class="text-3xl font-black text-gray-800 tracking-tighter" style="font-family: 'Crimson Pro', serif;">Arbetsblad</h2>
+                    <h2 id="paper-title" class="text-3xl font-black text-gray-800 tracking-tighter" style="font-family: 'Crimson Pro', serif;">${draftTitle}</h2>
                     <p class="text-[10px] text-soft-muted uppercase tracking-[0.2em] mt-1 font-bold">Matematikutforskaren</p>
                 </div>
                 <div class="flex items-end gap-2 text-sm text-gray-400">
@@ -415,34 +441,36 @@ function removeSectionFromDraft(id) {
     draftSections = draftSections.filter(s => s.id !== id);
     persistDraft();
     renderPreview(); updateBookletCounter(); updateSectionBtn(); applyZoom();
-    if (draftSections.length === 0) { updateSettingsUI(currentArea); generateWorksheet(); }
-    else requestAnimationFrame(fitSectionsToPage);
+    if (draftSections.length > 0) requestAnimationFrame(fitSectionsToPage);
+    else currentSectionZoom = 1.0;
 }
 
 function addToBooklet() {
     if (draftSections.length === 0) return;
     pageCounter++;
+    const uniqueTitles = [...new Set(draftSections.map(s => s.title))];
+    const isHeterogeneous = uniqueTitles.length > 1;
+    const title = worksheetTitle.trim() || uniqueTitles.join(' + ');
     const combinedHTML = draftSections.map((s, i) => `
         <div style="${i > 0 ? 'margin-top:14px;padding-top:14px;border-top:1px solid #e8e3db;' : ''}">
-            <div style="font-size:0.5rem;letter-spacing:0.25em;color:#9b8963;text-transform:uppercase;font-weight:600;margin-bottom:5px;">${s.title}</div>
+            ${isHeterogeneous ? `<div style="font-size:0.5rem;letter-spacing:0.25em;color:#9b8963;text-transform:uppercase;font-weight:600;margin-bottom:5px;">${s.title}</div>` : ''}
             <div class="${s.contentClass}" style="${s.contentStyle}">${s.contentHTML}</div>
         </div>`).join('');
     const allAnswers = draftSections.flatMap(s => s.answers);
-    const title = draftSections.length === 1
-        ? draftSections[0].title
-        : draftSections.map(s => s.title).join(' + ');
     bookletPages.push({ id: pageCounter, title, contentClass: '', contentStyle: '', contentHTML: combinedHTML, answers: allAnswers });
     draftSections = [];
+    worksheetTitle = '';
+    currentSectionZoom = 1.0;
+    const rubrikInput = document.getElementById('worksheet-title-input');
+    if (rubrikInput) rubrikInput.value = '';
     persistDraft();
     renderBookletSidebar(); renderPreview(); updateBookletCounter(); updateSectionBtn(); applyZoom();
-    updateSettingsUI(currentArea); generateWorksheet();
 }
 
 function removeFromBooklet(id) {
     bookletPages = bookletPages.filter(p => p.id !== id);
     persistDraft();
     renderBookletSidebar(); renderPreview(); applyZoom();
-    updateSettingsUI(currentArea); generateWorksheet();
 }
 
 // ── Area switching ───────────────────────────────────────────────────────────
@@ -454,6 +482,11 @@ function setArea(area) {
     if (activeBtn) activeBtn.classList.add('area-active');
     const panel = document.getElementById('settings-panel');
     if (panel) { panel.style.width = '280px'; panel.style.borderRightWidth = '1px'; }
+    const defaultCount = AREA_DEFAULT_COUNTS[area] || 6;
+    taskCount = defaultCount;
+    const countInput = document.getElementById('task-count-input');
+    if (countInput) countInput.value = defaultCount;
+    updateSectionBtn();
     updateSettingsUI(area);
     generateWorksheet();
 }
@@ -521,6 +554,7 @@ window.closeMittMaterial       = closeMittMaterial;
 window.printBooklet            = printBooklet;
 window.toggleCoverPage         = toggleCoverPage;
 window.updateCoverTitle        = function(val) { coverPageTitle = val; renderPreview(); applyZoom(); };
+window.setWorksheetTitle       = function(val) { worksheetTitle = val; renderPreview(); applyZoom(); };
 window.adjustZoom              = adjustZoom;
 window.resetZoom               = resetZoom;
 // Area-specific callbacks used in dynamically injected settings HTML

@@ -101,10 +101,18 @@
         </div>
         <div id="area-settings" class="flex-1" style="padding:20px 24px;overflow-y:auto;"></div>
         <div style="padding:14px 24px 20px;border-top:1px solid #ddd8cf;flex-shrink:0;display:flex;flex-direction:column;gap:7px;">
+            <!-- Rubrik -->
+            <div style="padding:6px 0;border-bottom:1px solid #e8e3db;">
+                <label style="font-size:0.58rem;font-weight:600;color:#c4a46b;text-transform:uppercase;letter-spacing:0.25em;display:block;margin-bottom:5px;">Rubrik</label>
+                <input id="worksheet-title-input" type="text"
+                    oninput="setWorksheetTitle(this.value)"
+                    placeholder="Arbetsblad"
+                    style="width:100%;box-sizing:border-box;border:none;border-bottom:1px solid #c8c3bb;background:transparent;border-radius:0;font-size:0.95rem;color:#1c2219;outline:none;padding:2px 0;font-family:'Crimson Pro',serif;" />
+            </div>
             <!-- Antal uppgifter -->
             <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e8e3db;">
                 <label style="font-size:0.58rem;font-weight:600;color:#c4a46b;text-transform:uppercase;letter-spacing:0.25em;">Antal uppgifter</label>
-                <input type="number" value="6" min="1" max="30"
+                <input id="task-count-input" type="number" value="6" min="1" max="30"
                     oninput="setTaskCount(this.value)"
                     style="width:52px;border:none;border-bottom:1px solid #c8c3bb;background:transparent;border-radius:0;text-align:center;font-size:0.88rem;font-weight:400;color:#1c2219;outline:none;padding:2px 0;" />
             </div>
@@ -116,6 +124,9 @@
             </button>
             <div id="section-limit-msg" style="display:none;font-size:0.6rem;color:#b04040;letter-spacing:0.04em;text-align:center;padding:2px 0;">
                 Sidan är full — lägg till i häfte och börja ny sida.
+            </div>
+            <div id="section-tight-msg" style="display:none;font-size:0.6rem;color:#b06020;letter-spacing:0.04em;text-align:center;padding:2px 0;">
+                Bladet är trångt — prova färre uppgifter per sektion.
             </div>
             <button onclick="generateWorksheet()"
                 style="width:100%;background:transparent;color:#6b6a66;border:1px solid #ddd8cf;border-radius:2px;font-weight:400;font-size:0.75rem;padding:9px 0;cursor:pointer;transition:background 0.15s;letter-spacing:0.04em;"
