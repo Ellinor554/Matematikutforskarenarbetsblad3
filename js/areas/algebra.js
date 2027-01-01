@@ -347,7 +347,8 @@ function genForenkla(container, answers, count) {
 // ── 4. Talföljder ─────────────────────────────────────────────────────────────
 
 function genTalföljder(container, answers, count) {
-    applyAdaptiveGrid(container, 2);
+    container.className = '';
+    container.style.cssText = 'display:flex;flex-direction:column;gap:0;';
 
     function makeSeq() {
         const types = [
@@ -369,19 +370,24 @@ function genTalföljder(container, answers, count) {
         const blankSet = new Set(blanks);
         answers.push(blanks.map(b => all[b]).join(', '));
 
-        const boxesHTML = all.map((n, idx) => {
-            const blank = blankSet.has(idx);
-            const s = blank
-                ? 'width:36px;height:30px;border:2px solid #c8c3bb;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;'
-                : `width:36px;height:30px;border:1.5px solid #e0dcd4;border-radius:4px;background:#f8f6f2;display:inline-flex;align-items:center;justify-content:center;font-family:'Crimson Pro',serif;font-size:1.1rem;font-weight:600;color:#1c2219;`;
-            return `<div style="${s}">${blank ? '' : n}</div>`;
-        }).join('<span style="display:inline-flex;align-items:center;color:#d0ccc6;font-size:0.75rem;padding:0 1px;">›</span>');
+        const parts = all.map((n, idx) => {
+            if (blankSet.has(idx)) {
+                return `<span style="display:inline-block;width:44px;border-bottom:2px solid #1c2219;margin:0 1px;vertical-align:bottom;"></span>`;
+            }
+            return `<span style="font-family:'Crimson Pro',serif;font-size:1.15rem;font-weight:600;color:#1c2219;">${n}</span>`;
+        });
+
+        const seqHTML = parts.map((p, idx) =>
+            idx < parts.length - 1
+                ? p + `<span style="color:#888;font-size:1rem;padding:0 2px;">,</span>`
+                : p
+        ).join('');
 
         const div = document.createElement('div');
-        div.style.cssText = 'display:flex;flex-direction:column;justify-content:center;padding:11px 13px;border:1px solid #f0ede6;border-radius:6px;gap:8px;';
-        div.innerHTML = `<div style="display:flex;align-items:baseline;gap:6px;">${numLabel(i)}
-            <span style="font-size:0.6rem;color:#9c9890;letter-spacing:0.04em;">Fortsätt talföljden</span></div>
-            <div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;">${boxesHTML}</div>`;
+        div.style.cssText = 'display:flex;align-items:baseline;gap:14px;padding:10px 4px;border-bottom:1px solid #ede9e3;';
+        div.innerHTML =
+            `<span style="font-size:0.85rem;font-weight:700;color:#9ca3af;flex-shrink:0;min-width:22px;">${i + 1}.</span>` +
+            `<div style="display:flex;align-items:baseline;flex-wrap:wrap;column-gap:1px;row-gap:6px;">${seqHTML}</div>`;
         container.appendChild(div);
     }
 }
