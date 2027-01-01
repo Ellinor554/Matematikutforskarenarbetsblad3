@@ -126,12 +126,16 @@ export function generate(container, answers, count) {
     } else if (fracTaskType === 'addsub') {
         container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px;';
         const dens = getCheckedDenominators();
+        const seenAdd = new Set();
         for (let i = 0; i < (count || 12); i++) {
-            const isAdd = Math.random() < 0.5;
-            const den = dens[Math.floor(Math.random() * dens.length)];
-            let a, b;
-            if (isAdd) { a = Math.floor(Math.random() * (den - 1)) + 1; b = Math.floor(Math.random() * (den - a)) + 1; }
-            else { b = Math.floor(Math.random() * (den - 1)) + 1; a = Math.floor(Math.random() * (den - b)) + 1 + b; }
+            let isAdd, den, a, b;
+            for (let attempt = 0; attempt < 60; attempt++) {
+                isAdd = Math.random() < 0.5;
+                den = dens[Math.floor(Math.random() * dens.length)];
+                if (isAdd) { a = Math.floor(Math.random() * (den - 1)) + 1; b = Math.floor(Math.random() * (den - a)) + 1; }
+                else { b = Math.floor(Math.random() * (den - 1)) + 1; a = Math.floor(Math.random() * (den - b)) + 1 + b; }
+                if (!seenAdd.has(`${isAdd}:${a}:${b}:${den}`)) { seenAdd.add(`${isAdd}:${a}:${b}:${den}`); break; }
+            }
             const resNum = isAdd ? a + b : a - b;
             const g = gcd(resNum, den);
             const simplNum = resNum / g, simplDen = den / g;
@@ -170,12 +174,17 @@ export function generate(container, answers, count) {
         container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px;';
         const denList = getCheckedDenominators();
         const allDens = [2, 3, 4, 5, 6, 8, 10, 12];
+        const seenCmp = new Set();
         for (let i = 0; i < (count || 10); i++) {
-            const den1 = denList[Math.floor(Math.random() * denList.length)];
-            const pool2 = (denList.length > 1 ? denList : allDens).filter(d => d !== den1);
-            const den2 = pool2[Math.floor(Math.random() * pool2.length)];
-            const num1 = Math.floor(Math.random() * (den1 - 1)) + 1;
-            const num2 = Math.floor(Math.random() * (den2 - 1)) + 1;
+            let den1, den2, num1, num2;
+            for (let attempt = 0; attempt < 60; attempt++) {
+                den1 = denList[Math.floor(Math.random() * denList.length)];
+                const pool2 = (denList.length > 1 ? denList : allDens).filter(d => d !== den1);
+                den2 = pool2[Math.floor(Math.random() * pool2.length)];
+                num1 = Math.floor(Math.random() * (den1 - 1)) + 1;
+                num2 = Math.floor(Math.random() * (den2 - 1)) + 1;
+                if (!seenCmp.has(`${num1}/${den1}:${num2}/${den2}`)) { seenCmp.add(`${num1}/${den1}:${num2}/${den2}`); break; }
+            }
             const val1 = num1 / den1, val2 = num2 / den2;
             const ans = val1 > val2 ? '>' : val1 < val2 ? '<' : '=';
             answers.push(ans);
@@ -188,11 +197,16 @@ export function generate(container, answers, count) {
     } else if (fracTaskType === 'mixed') {
         container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:18px 24px;';
         const dens2 = [2, 3, 4, 5, 6, 8, 10];
+        const seenMix = new Set();
         for (let i = 0; i < (count || 10); i++) {
             const isToImproper = i % 2 === 0;
-            const den = dens2[Math.floor(Math.random() * dens2.length)];
-            const whole = Math.floor(Math.random() * 4) + 1;
-            const part = Math.floor(Math.random() * (den - 1)) + 1;
+            let den, whole, part;
+            for (let attempt = 0; attempt < 60; attempt++) {
+                den = dens2[Math.floor(Math.random() * dens2.length)];
+                whole = Math.floor(Math.random() * 4) + 1;
+                part = Math.floor(Math.random() * (den - 1)) + 1;
+                if (!seenMix.has(`${isToImproper}:${whole}:${part}:${den}`)) { seenMix.add(`${isToImproper}:${whole}:${part}:${den}`); break; }
+            }
             const improperNum = whole * den + part;
             const div = document.createElement('div');
             div.style.cssText = 'display:flex;align-items:center;gap:8px;padding:14px 16px;border:1px solid #e5e7eb;border-radius:10px;min-height:80px;';
@@ -213,12 +227,17 @@ export function generate(container, answers, count) {
         const factors = [2, 3, 4, 5, 6];
         const baseNumers = [1, 2, 3, 4, 5, 6];
         const baseDens = [2, 3, 4, 5, 6, 7, 8, 10];
+        const seenSimp = new Set();
         for (let i = 0; i < (count || 12); i++) {
             const isSimplify = i % 2 === 0;
-            const factor = factors[Math.floor(Math.random() * factors.length)];
-            const sNum = baseNumers[Math.floor(Math.random() * baseNumers.length)];
-            const validDens = baseDens.filter(d => d > sNum);
-            const sDen = validDens[Math.floor(Math.random() * validDens.length)] || (sNum + 2);
+            let factor, sNum, sDen;
+            for (let attempt = 0; attempt < 60; attempt++) {
+                factor = factors[Math.floor(Math.random() * factors.length)];
+                sNum = baseNumers[Math.floor(Math.random() * baseNumers.length)];
+                const validDens = baseDens.filter(d => d > sNum);
+                sDen = validDens[Math.floor(Math.random() * validDens.length)] || (sNum + 2);
+                if (!seenSimp.has(`${isSimplify}:${sNum}:${sDen}:${factor}`)) { seenSimp.add(`${isSimplify}:${sNum}:${sDen}:${factor}`); break; }
+            }
             const bigNum = sNum * factor, bigDen = sDen * factor;
             const div = document.createElement('div');
             div.style.cssText = 'display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;min-height:72px;';

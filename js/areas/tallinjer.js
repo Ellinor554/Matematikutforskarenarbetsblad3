@@ -100,15 +100,22 @@ function generateNumberLineTask(nlRangeSel) {
         s += `<rect x="${bx}" y="${BOX_Y}" width="${BOX_W}" height="${BOX_H}" rx="5" fill="white" stroke="#555" stroke-width="1.5"/>`;
     }
 
-    return { svg: `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;">${s}</svg>`, pointIndices, windowStart, step, decimal };
+    const dedupKey = `${modeIndex}:${windowStart}:${windowSteps}:${pointIndices.join(',')}`;
+    return { svg: `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;">${s}</svg>`, pointIndices, windowStart, step, decimal, dedupKey };
 }
 
 export function generate(container, answers, count) {
     applyAdaptiveFlex(container, 'gap:20px;padding:4px 0;');
     const nlRangeSel = document.getElementById('nl-range')?.value ?? 'mix';
+    const seen = new Set();
 
     for (let i = 0; i < (count || 6); i++) {
-        const task = generateNumberLineTask(nlRangeSel);
+        let task = generateNumberLineTask(nlRangeSel);
+        for (let attempt = 0; attempt < 40; attempt++) {
+            if (!seen.has(task.dedupKey)) break;
+            task = generateNumberLineTask(nlRangeSel);
+        }
+        seen.add(task.dedupKey);
         task.pointIndices.forEach(idx => {
             const v = task.windowStart + idx * task.step;
             const val = task.decimal ? parseFloat(v.toFixed(1)) : Math.round(v);
