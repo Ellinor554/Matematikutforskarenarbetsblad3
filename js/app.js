@@ -8,6 +8,7 @@ import * as skala      from './areas/skala.js';
 import * as geometri   from './areas/geometri.js';
 import * as koordinater from './areas/koordinater.js';
 import * as algebra     from './areas/algebra.js';
+import * as huvudrakning from './areas/huvudrakning.js';
 
 const areas = {
     'räkning':        rakning,
@@ -20,6 +21,7 @@ const areas = {
     'geometri_objekt': geometri,
     'koordinater':    koordinater,
     'algebra':        algebra,
+    'huvudräkning':   huvudrakning,
 };
 
 const AREA_NAMES = {
@@ -27,13 +29,15 @@ const AREA_NAMES = {
     'bråk': 'Bråk och procent', 'tallinjer': 'Tallinjer', 'volym': 'Volym',
     'skala': 'Skala och längd', 'geometri_objekt': 'Geometri', 'koordinater': 'Koordinatsystem',
     'algebra': 'Algebra',
+    'huvudräkning': 'Huvudräkning',
 };
 
 const AREA_CATEGORIES = {
     'räkning': 'de-fyra', 'tallinjer': 'taluppf', 'klockan': 'tid',
     'geometri_objekt': 'geometri', 'volym': 'volym-skala', 'skala': 'volym-skala',
     'bråk': 'brak-dec', 'decimaltal': 'brak-dec', 'koordinater': 'algebra',
-    'algebra': 'algebra'
+    'algebra': 'algebra',
+    'huvudräkning': 'taluppf'
 };
 
 // ── State ────────────────────────────────────────────────────────────────────
@@ -52,7 +56,7 @@ const MAX_TASKS_PER_PAGE = 20;
 
 const AREA_DEFAULT_COUNTS = {
     'räkning': 12, 'decimaltal': 12, 'bråk': 8, 'tallinjer': 6,
-    'volym': 6, 'skala': 4, 'geometri_objekt': 6, 'klockan': 4, 'koordinater': 2, 'algebra': 8,
+    'volym': 6, 'skala': 4, 'geometri_objekt': 6, 'klockan': 4, 'koordinater': 2, 'algebra': 8, 'huvudräkning': 20,
 };
 
 // ── Category navigation ──────────────────────────────────────────────────────
