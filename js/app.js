@@ -592,6 +592,10 @@ window.closeMittMaterial       = closeMittMaterial;
 window.printBooklet            = printBooklet;
 window.toggleCoverPage         = toggleCoverPage;
 window.updateCoverTitle        = function(val) { coverPageTitle = val; renderPreview(); applyZoom(); };
+window.closeStartModal         = function(mode) {
+    const modal = document.getElementById('start-modal');
+    if (modal) { modal.style.opacity = '0'; modal.style.transition = 'opacity 0.2s'; setTimeout(() => { modal.style.display = 'none'; }, 200); }
+};
 window.setWorksheetTitle       = function(val) { worksheetTitle = val; renderPreview(); applyZoom(); };
 window.adjustZoom              = adjustZoom;
 window.resetZoom               = resetZoom;

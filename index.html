@@ -24,6 +24,50 @@
 </head>
 <body class="flex h-screen w-full overflow-hidden" style="background:#e4e0d8;color:#1c2219;">
 
+    <!-- START MODAL -->
+    <div id="start-modal" class="no-print" style="position:fixed;inset:0;z-index:1000;background:rgba(18,32,22,0.82);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);">
+        <div style="background:#f5f0e8;border-radius:3px;padding:52px 56px 48px;max-width:660px;width:92%;box-shadow:0 32px 80px rgba(0,0,0,0.35);">
+            <p style="font-size:0.6rem;letter-spacing:0.45em;text-transform:uppercase;color:#c4a46b;font-weight:700;margin:0 0 14px;">Matematikutforskaren · LGR22</p>
+            <h1 style="font-family:'Crimson Pro',serif;font-size:2.6rem;font-weight:900;color:#1c2219;margin:0 0 8px;line-height:1.05;">Vad vill du skapa idag?</h1>
+            <p style="font-size:0.85rem;color:#9a9892;margin:0 0 36px;">Välj ett format för att komma igång.</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+
+                <button onclick="closeStartModal('arbetsblad')"
+                    style="background:white;border:1.5px solid #e8e3db;border-radius:3px;padding:26px 22px;text-align:left;cursor:pointer;transition:border-color 0.15s,background 0.15s;"
+                    onmouseover="this.style.borderColor='#1a2e22';this.style.background='#fdfcfa'"
+                    onmouseout="this.style.borderColor='#e8e3db';this.style.background='white'">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1a2e22" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:12px;display:block;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    <div style="font-family:'Crimson Pro',serif;font-size:1.3rem;font-weight:700;color:#1c2219;margin-bottom:5px;">Arbetsblad</div>
+                    <div style="font-size:0.76rem;color:#8b8a86;line-height:1.5;">Enstaka träningsblad med valfria uppgifter</div>
+                </button>
+
+                <button onclick="closeStartModal('hafte')"
+                    style="background:white;border:1.5px solid #e8e3db;border-radius:3px;padding:26px 22px;text-align:left;cursor:pointer;transition:border-color 0.15s,background 0.15s;"
+                    onmouseover="this.style.borderColor='#1a2e22';this.style.background='#fdfcfa'"
+                    onmouseout="this.style.borderColor='#e8e3db';this.style.background='white'">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1a2e22" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:12px;display:block;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="6" x2="16" y2="6"/><line x1="12" y1="10" x2="16" y2="10"/></svg>
+                    <div style="font-family:'Crimson Pro',serif;font-size:1.3rem;font-weight:700;color:#1c2219;margin-bottom:5px;">Häfte</div>
+                    <div style="font-size:0.76rem;color:#8b8a86;line-height:1.5;">Flersidigt häfte med blandade uppgifter</div>
+                </button>
+
+                <button disabled style="background:white;border:1.5px solid #e8e3db;border-radius:3px;padding:26px 22px;text-align:left;cursor:not-allowed;opacity:0.45;position:relative;">
+                    <span style="position:absolute;top:10px;right:10px;font-size:0.52rem;letter-spacing:0.12em;text-transform:uppercase;background:#e8e3db;color:#9a9892;padding:2px 8px;border-radius:2px;font-weight:700;">Snart</span>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1a2e22" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:12px;display:block;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <div style="font-family:'Crimson Pro',serif;font-size:1.3rem;font-weight:700;color:#1c2219;margin-bottom:5px;">Förhör</div>
+                    <div style="font-size:0.76rem;color:#8b8a86;line-height:1.5;">Muntliga och skriftliga förhörsfrågor</div>
+                </button>
+
+                <button disabled style="background:white;border:1.5px solid #e8e3db;border-radius:3px;padding:26px 22px;text-align:left;cursor:not-allowed;opacity:0.45;position:relative;">
+                    <span style="position:absolute;top:10px;right:10px;font-size:0.52rem;letter-spacing:0.12em;text-transform:uppercase;background:#e8e3db;color:#9a9892;padding:2px 8px;border-radius:2px;font-weight:700;">Snart</span>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1a2e22" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:12px;display:block;"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    <div style="font-family:'Crimson Pro',serif;font-size:1.3rem;font-weight:700;color:#1c2219;margin-bottom:5px;">Prov</div>
+                    <div style="font-size:0.76rem;color:#8b8a86;line-height:1.5;">Fullständigt prov med blandade uppgiftstyper</div>
+                </button>
+
+            </div>
+        </div>
+    </div>
+
     <!-- LEFT SIDEBAR: Navigation -->
     <aside id="main-sidebar" class="flex-shrink-0 flex flex-col no-print h-full" style="width:240px;background:#1a2e22;color:#f0ede6;">
         <div style="padding:28px 22px 22px;border-bottom:1px solid rgba(255,255,255,0.08);">
