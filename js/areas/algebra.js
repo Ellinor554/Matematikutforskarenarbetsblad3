@@ -30,6 +30,14 @@ export function settings() {
                 <option value="ekvationer">Ekvationer</option>
             </select>
         </div>
+        <div id="algebra-taljfoljder-wrap" style="display:none;">
+            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Svårighetsgrad</label>
+            <select id="alg-taljfoljder-level" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                <option value="latt">Lätt – enkla aritmetiska</option>
+                <option value="medel" selected>Medel – geometriska, kvadrat</option>
+                <option value="svar">Svår – decimaltal, negativa tal</option>
+            </select>
+        </div>
         <div id="algebra-num-wrap">
             <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;margin-top:2px;">Räknesätt</label>
             <div class="space-y-2">
@@ -69,6 +77,8 @@ export function updateAlgebraSettings() {
 
     const numWrap = document.getElementById('algebra-num-wrap');
     if (numWrap) numWrap.style.display = cat === 'numeriska' ? '' : 'none';
+    const taljWrap = document.getElementById('algebra-taljfoljder-wrap');
+    if (taljWrap) taljWrap.style.display = cat === 'taljfoljder' ? '' : 'none';
 
     const newCount = CAT_DEFAULTS[cat] || 8;
     const countInput = document.getElementById('task-count-input');
@@ -194,11 +204,15 @@ function genNumeriska(container, answers, count) {
     const { hasAdd, hasSub, hasMul, hasDiv, hasParens } = readNumOps();
     const patterns = buildNumPatterns(hasAdd, hasSub, hasMul, hasDiv, hasParens);
 
+    const seenNum = new Set();
     function makeExpr() {
-        for (let attempt = 0; attempt < 50; attempt++) {
+        for (let attempt = 0; attempt < 80; attempt++) {
             try {
                 const result = pick(patterns)();
-                if (result && ok(result.a)) return { expr: result.e, ans: result.a };
+                if (result && ok(result.a) && !seenNum.has(result.e)) {
+                    seenNum.add(result.e);
+                    return { expr: result.e, ans: result.a };
+                }
             } catch (_) {}
         }
         return { expr: '5 + 3 · 2', ans: 11 };
@@ -288,8 +302,15 @@ function genAlgebraiska(container, answers, count) {
 
     container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px;';
 
+    const seenAlg = new Set();
     for (let i = 0; i < count; i++) {
-        const { expr, varDef, ans } = makeExpr();
+        let r = makeExpr();
+        for (let attempt = 0; attempt < 60; attempt++) {
+            const key = r.expr + '|' + r.varDef;
+            if (!seenAlg.has(key)) { seenAlg.add(key); break; }
+            r = makeExpr();
+        }
+        const { expr, varDef, ans } = r;
         answers.push(String(ans));
         const div = document.createElement('div');
         div.innerHTML = `
@@ -329,8 +350,13 @@ function genForenkla(container, answers, count) {
 
     container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px;';
 
+    const seenFor = new Set();
     for (let i = 0; i < count; i++) {
-        const task = makeExpr();
+        let task = makeExpr();
+        for (let attempt = 0; attempt < 60; attempt++) {
+            if (!seenFor.has(task.expr)) { seenFor.add(task.expr); break; }
+            task = makeExpr();
+        }
         answers.push(task.ans);
         const div = document.createElement('div');
         div.innerHTML = `
@@ -350,18 +376,53 @@ function genTalföljder(container, answers, count) {
     container.className = '';
     container.style.cssText = 'display:flex;flex-direction:column;gap:0;';
 
+    const level = document.getElementById('alg-taljfoljder-level')?.value ?? 'medel';
+
+    const typesLatt = [
+        () => { const s=rand(2,8),a=rand(1,10); return {all:Array.from({length:6},(_,i)=>a+i*s),blanks:[4,5]}; },
+        () => { const s=rand(2,5),a=rand(s*4+2,s*4+15); const all=Array.from({length:6},(_,i)=>a-i*s); return all[5]<0?null:{all,blanks:[4,5]}; },
+        () => { const s=rand(3,9),a=rand(1,8); return {all:Array.from({length:5},(_,i)=>a+i*s),blanks:[2]}; },
+        () => { const s=rand(2,7),a=rand(1,8); return {all:Array.from({length:5},(_,i)=>a+i*s),blanks:[1,3]}; },
+        () => { const s=rand(5,20),a=rand(1,5); return {all:Array.from({length:5},(_,i)=>a+i*s),blanks:[3,4]}; },
+        () => { const s=rand(3,10),a=rand(50,100); const all=Array.from({length:5},(_,i)=>a-i*s); return all[4]<0?null:{all,blanks:[3,4]}; },
+    ];
+
+    const typesMedel = [
+        ...typesLatt,
+        () => { const a=rand(1,4); return {all:[a,a*2,a*4,a*8,a*16,a*32],blanks:[4,5]}; },
+        () => { const a=rand(1,3); return {all:[a,a*3,a*9,a*27,a*81],blanks:[3,4]}; },
+        () => { return {all:[1,4,9,16,25,36],blanks:[4,5]}; },
+        () => { const a=rand(1,5); const all=[a]; for(let j=1;j<6;j++)all.push(all[j-1]+j); return {all,blanks:[4,5]}; },
+        () => { const s=rand(2,5),a=rand(1,8); return {all:Array.from({length:6},(_,i)=>a+i*s),blanks:[1,3,5]}; },
+        () => { const a=rand(2,6); return {all:[a*a,(a+1)*(a+1),(a+2)*(a+2),(a+3)*(a+3),(a+4)*(a+4)],blanks:[3,4]}; },
+    ];
+
+    const typesSvar = [
+        ...typesMedel,
+        // Decimaltal – ökande
+        () => { const s=[0.5,0.25,0.1,0.2][rand(0,3)]; const a=parseFloat((rand(1,5)*s).toFixed(2)); const all=Array.from({length:6},(_,i)=>parseFloat((a+i*s).toFixed(2))); return {all,blanks:[4,5]}; },
+        // Decimaltal – mitten-blank
+        () => { const s=[0.5,0.25][rand(0,1)]; const a=parseFloat((rand(0,4)*s).toFixed(2)); const all=Array.from({length:5},(_,i)=>parseFloat((a+i*s).toFixed(2))); return {all,blanks:[2]}; },
+        // Negativa tal – ökande mot noll
+        () => { const s=rand(1,3),a=-rand(8,16); const all=Array.from({length:6},(_,i)=>a+i*s); return {all,blanks:[4,5]}; },
+        // Negativa tal – mitten blanks
+        () => { const s=rand(2,5),a=-rand(4,12); const all=Array.from({length:5},(_,i)=>a+i*s); return {all,blanks:[1,3]}; },
+        // Negativa bakåt
+        () => { const s=rand(1,4),a=rand(2,8); const all=Array.from({length:6},(_,i)=>a-i*s); return {all,blanks:[4,5]}; },
+        // Växlande steg (Fibonacci-liknande)
+        () => { const a=rand(1,5),b=rand(1,5); const all=[a,b]; for(let j=2;j<6;j++)all.push(all[j-2]+all[j-1]); return {all,blanks:[4,5]}; },
+    ];
+
+    const typePool = level === 'latt' ? typesLatt : level === 'svar' ? typesSvar : typesMedel;
+
+    const seenSeq = new Set();
     function makeSeq() {
-        const types = [
-            () => { const s=rand(2,8),a=rand(1,10); return {all:Array.from({length:6},(_,i)=>a+i*s),blanks:[4,5]}; },
-            () => { const s=rand(2,5),a=rand(s*4+2,s*4+15); const all=Array.from({length:6},(_,i)=>a-i*s); return all[5]<0?null:{all,blanks:[4,5]}; },
-            () => { const a=rand(1,4); return {all:[a,a*2,a*4,a*8,a*16],blanks:[3,4]}; },
-            () => { const a=rand(1,3); return {all:[a,a*3,a*9,a*27,a*81],blanks:[3,4]}; },
-            () => { const s=rand(3,9),a=rand(1,8); return {all:Array.from({length:5},(_,i)=>a+i*s),blanks:[2]}; },
-            () => { const s=rand(2,7),a=rand(1,8); return {all:Array.from({length:5},(_,i)=>a+i*s),blanks:[1,3]}; },
-            () => { return {all:[1,4,9,16,25,36],blanks:[4,5]}; },
-            () => { const a=rand(1,5); const all=[a]; for(let j=1;j<6;j++)all.push(all[j-1]+j); return {all,blanks:[4,5]}; },
-        ];
-        for (let i = 0; i < 30; i++) { const r = pick(types)(); if (r) return r; }
+        for (let i = 0; i < 80; i++) {
+            const r = pick(typePool)();
+            if (!r) continue;
+            const key = r.all.join(',');
+            if (!seenSeq.has(key)) { seenSeq.add(key); return r; }
+        }
         return { all: [2,4,6,8,10,12], blanks: [4,5] };
     }
 
@@ -410,8 +471,14 @@ function genEkvationer(container, answers, count) {
 
     container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px;';
 
+    const seenEkv = new Set();
     for (let i = 0; i < count; i++) {
-        const { eq, ans } = makeEq();
+        let r = makeEq();
+        for (let attempt = 0; attempt < 60; attempt++) {
+            if (!seenEkv.has(r.eq)) { seenEkv.add(r.eq); break; }
+            r = makeEq();
+        }
+        const { eq, ans } = r;
         answers.push(ans);
         const div = document.createElement('div');
         div.innerHTML = `
