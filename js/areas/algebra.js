@@ -30,39 +30,45 @@ export function settings() {
                 <option value="ekvationer">Ekvationer</option>
             </select>
         </div>
+        <div id="algebra-numeriska-wrap">
+            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;margin-top:2px;">Svårighetsgrad</label>
+            <select id="alg-numeriska-level" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                <option value="latt">Lätt – addition & subtraktion</option>
+                <option value="medel" selected>Medel – alla räknesätt</option>
+                <option value="svar">Svår – parenteser, stora tal</option>
+            </select>
+        </div>
+        <div id="algebra-algebraiska-wrap" style="display:none;">
+            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;margin-top:2px;">Svårighetsgrad</label>
+            <select id="alg-algebraiska-level" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                <option value="latt">Lätt – enkel linjär, en variabel</option>
+                <option value="medel" selected>Medel – parenteser, en variabel</option>
+                <option value="svar">Svår – två variabler, negativa värden</option>
+            </select>
+        </div>
+        <div id="algebra-forenkla-wrap" style="display:none;">
+            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;margin-top:2px;">Svårighetsgrad</label>
+            <select id="alg-forenkla-level" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                <option value="latt">Lätt – en variabel, addition</option>
+                <option value="medel" selected>Medel – en variabel, +/−</option>
+                <option value="svar">Svår – två variabler, tre termer</option>
+            </select>
+        </div>
+        <div id="algebra-ekvationer-wrap" style="display:none;">
+            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;margin-top:2px;">Svårighetsgrad</label>
+            <select id="alg-ekvationer-level" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+                <option value="latt">Lätt – ett steg (x + a = b)</option>
+                <option value="medel" selected>Medel – två steg (kx + a = b)</option>
+                <option value="svar">Svår – variabel på båda sidor</option>
+            </select>
+        </div>
         <div id="algebra-taljfoljder-wrap" style="display:none;">
-            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Svårighetsgrad</label>
+            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;margin-top:2px;">Svårighetsgrad</label>
             <select id="alg-taljfoljder-level" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
                 <option value="latt">Lätt – enkla aritmetiska</option>
                 <option value="medel" selected>Medel – geometriska, kvadrat</option>
                 <option value="svar">Svår – decimaltal, negativa tal</option>
             </select>
-        </div>
-        <div id="algebra-num-wrap">
-            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;margin-top:2px;">Räknesätt</label>
-            <div class="space-y-2">
-                <div class="flex items-center gap-3 p-3">
-                    <input type="checkbox" id="alg-op-add" checked onchange="generateWorksheet()" style="width:16px;height:16px;cursor:pointer;" />
-                    <label for="alg-op-add">Addition (+)</label>
-                </div>
-                <div class="flex items-center gap-3 p-3">
-                    <input type="checkbox" id="alg-op-sub" checked onchange="generateWorksheet()" style="width:16px;height:16px;cursor:pointer;" />
-                    <label for="alg-op-sub">Subtraktion (−)</label>
-                </div>
-                <div class="flex items-center gap-3 p-3">
-                    <input type="checkbox" id="alg-op-mul" checked onchange="generateWorksheet()" style="width:16px;height:16px;cursor:pointer;" />
-                    <label for="alg-op-mul">Multiplikation (·)</label>
-                </div>
-                <div class="flex items-center gap-3 p-3">
-                    <input type="checkbox" id="alg-op-div" checked onchange="generateWorksheet()" style="width:16px;height:16px;cursor:pointer;" />
-                    <label for="alg-op-div">Division (/)</label>
-                </div>
-            </div>
-            <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;margin-top:14px;">Svårighetsgrad</label>
-            <div class="flex items-center gap-3 p-3">
-                <input type="checkbox" id="alg-op-parens" onchange="generateWorksheet()" style="width:16px;height:16px;cursor:pointer;" />
-                <label for="alg-op-parens">Parenteser</label>
-            </div>
         </div>`;
 }
 
@@ -75,10 +81,10 @@ export function updateAlgebraSettings() {
     const titleEl = document.getElementById('paper-title');
     if (titleEl) titleEl.innerText = CAT_NAMES[cat] || 'Algebra';
 
-    const numWrap = document.getElementById('algebra-num-wrap');
-    if (numWrap) numWrap.style.display = cat === 'numeriska' ? '' : 'none';
-    const taljWrap = document.getElementById('algebra-taljfoljder-wrap');
-    if (taljWrap) taljWrap.style.display = cat === 'taljfoljder' ? '' : 'none';
+    ['numeriska','algebraiska','forenkla','ekvationer','taljfoljder'].forEach(w => {
+        const el = document.getElementById(`algebra-${w}-wrap`);
+        if (el) el.style.display = cat === w ? '' : 'none';
+    });
 
     const newCount = CAT_DEFAULTS[cat] || 8;
     const countInput = document.getElementById('task-count-input');
@@ -108,16 +114,10 @@ export function generate(container, answers, count) {
 // ── 1. Numeriska uttryck — enkel lista ────────────────────────────────────────
 
 function readNumOps() {
-    const hasAdd    = document.getElementById('alg-op-add')?.checked   ?? true;
-    const hasSub    = document.getElementById('alg-op-sub')?.checked   ?? true;
-    const hasMul    = document.getElementById('alg-op-mul')?.checked   ?? true;
-    const hasDiv    = document.getElementById('alg-op-div')?.checked   ?? true;
-    const hasParens = document.getElementById('alg-op-parens')?.checked ?? false;
-    // Always keep at least add if everything is unchecked
-    return {
-        hasAdd:    hasAdd    || (!hasSub && !hasMul && !hasDiv),
-        hasSub, hasMul, hasDiv, hasParens,
-    };
+    const level = document.getElementById('alg-numeriska-level')?.value ?? 'medel';
+    if (level === 'latt') return { hasAdd: true, hasSub: true, hasMul: false, hasDiv: false, hasParens: false };
+    if (level === 'svar') return { hasAdd: true, hasSub: true, hasMul: true,  hasDiv: true,  hasParens: true  };
+    return                       { hasAdd: true, hasSub: true, hasMul: true,  hasDiv: true,  hasParens: false };
 }
 
 function buildNumPatterns(hasAdd, hasSub, hasMul, hasDiv, hasParens) {
@@ -279,24 +279,40 @@ function workGrid() {
 
 function genAlgebraiska(container, answers, count) {
     container.className = '';
-    container.style.cssText = 'display:flex;flex-direction:column;gap:20px;';
+    const level = document.getElementById('alg-algebraiska-level')?.value ?? 'medel';
 
     function makeExpr() {
         const v = pick(['a', 'b', 'x', 'n']);
         const val = rand(2, 9);
-        const types = [
+
+        const typesLatt = [
             () => { const k=rand(2,5),c=rand(1,10); return {expr:`${k}${v} + ${c}`,varDef:`${v} = ${val}`,ans:k*val+c}; },
             () => { const k=rand(2,5),c=rand(1,5); const r=k*val-c; if(r<0)return null; return {expr:`${k}${v} − ${c}`,varDef:`${v} = ${val}`,ans:r}; },
+            () => { const c=rand(2,15); return {expr:`${v} + ${c}`,varDef:`${v} = ${val}`,ans:val+c}; },
+            () => { const c=rand(2,10); const r=val-c; if(r<0)return null; return {expr:`${v} − ${c}`,varDef:`${v} = ${val}`,ans:r}; },
+            () => { const k=rand(2,6); return {expr:`${k} · ${v}`,varDef:`${v} = ${val}`,ans:k*val}; },
+        ];
+
+        const typesMedel = [
+            ...typesLatt,
             () => { const k1=rand(1,3),k2=rand(1,3),c=rand(1,8); return {expr:`${k1}${v} + ${k2}${v} + ${c}`,varDef:`${v} = ${val}`,ans:(k1+k2)*val+c}; },
             () => { const c1=rand(1,5),c2=rand(1,5); return {expr:`${v} + ${c1} + ${c2}`,varDef:`${v} = ${val}`,ans:val+c1+c2}; },
             () => { const k=rand(2,4),c=rand(1,5); return {expr:`${k}(${v} + ${c})`,varDef:`${v} = ${val}`,ans:k*(val+c)}; },
             () => { const k=rand(2,4),c=rand(1,val-1); if(c>=val)return null; return {expr:`${k}(${v} − ${c})`,varDef:`${v} = ${val}`,ans:k*(val-c)}; },
-            () => { const c=rand(2,15); return {expr:`${v} + ${c}`,varDef:`${v} = ${val}`,ans:val+c}; },
         ];
-        for (let i = 0; i < 30; i++) {
-            const r = pick(types)();
-            if (r) return r;
-        }
+
+        const v2 = pick(['a','b','x','n','m'].filter(u=>u!==v));
+        const val2 = rand(2, 9);
+        const typesSvar = [
+            ...typesMedel,
+            () => { const k=rand(2,4),j=rand(2,4),c=rand(1,8); return {expr:`${k}${v} + ${j}${v2} + ${c}`,varDef:`${v} = ${val}, ${v2} = ${val2}`,ans:k*val+j*val2+c}; },
+            () => { const k=rand(2,4),j=rand(2,4); return {expr:`${k}${v} − ${j}${v2}`,varDef:`${v} = ${val}, ${v2} = ${val2}`,ans:k*val-j*val2}; },
+            () => { const k=rand(2,3),c=rand(1,4); const neg=-rand(1,5); const r=k*neg+c; return {expr:`${k}${v} + ${c}`,varDef:`${v} = ${neg}`,ans:r}; },
+            () => { const k=rand(2,4),j=rand(1,3),c=rand(1,6); return {expr:`${k}(${v} + ${j}${v2})`,varDef:`${v} = ${val}, ${v2} = ${val2}`,ans:k*(val+j*val2)}; },
+        ];
+
+        const pool = level === 'latt' ? typesLatt : level === 'svar' ? typesSvar : typesMedel;
+        for (let i = 0; i < 40; i++) { const r = pick(pool)(); if (r) return r; }
         return { expr: '2a + 3', varDef: 'a = 4', ans: 11 };
     }
 
@@ -328,7 +344,7 @@ function genAlgebraiska(container, answers, count) {
 
 function genForenkla(container, answers, count) {
     container.className = '';
-    container.style.cssText = 'display:flex;flex-direction:column;gap:20px;';
+    const level = document.getElementById('alg-forenkla-level')?.value ?? 'medel';
 
     function coefStr(n, v) { return n === 1 ? v : `${n}${v}`; }
 
@@ -336,16 +352,32 @@ function genForenkla(container, answers, count) {
         const allVars = ['x', 'y', 'a', 'b', 'n'];
         const v  = pick(allVars);
         const v2 = pick(allVars.filter(u => u !== v));
-        const types = [
+
+        const typesLatt = [
             () => { const k=rand(2,7),m=rand(1,5); return {expr:`${k}${v} + ${m}${v}`,ans:`${k+m}${v}`}; },
+            () => { const k=rand(2,6),m=rand(1,5); return {expr:`${k}${v} + ${m}${v} + ${v}`,ans:`${k+m+1}${v}`}; },
+            () => { const k=rand(3,9),m=rand(1,5); return {expr:`${k}${v} + ${m}${v} + ${m}${v}`,ans:`${k+m+m}${v}`}; },
+            () => { const c=rand(1,8),k=rand(2,5); return {expr:`${k}${v} + ${c} + ${v}`,ans:`${k+1}${v} + ${c}`}; },
+        ];
+
+        const typesMedel = [
+            ...typesLatt,
             () => { const k=rand(3,8),m=rand(1,k-1); return {expr:`${k}${v} − ${m}${v}`,ans:coefStr(k-m,v)}; },
             () => { const k=rand(2,5),m=rand(1,4),c=rand(1,8); return {expr:`${k}${v} + ${c} + ${m}${v}`,ans:`${k+m}${v} + ${c}`}; },
             () => { const k=rand(3,7),m=rand(1,k-1),c=rand(1,8); return {expr:`${k}${v} − ${m}${v} + ${c}`,ans:`${coefStr(k-m,v)} + ${c}`}; },
+        ];
+
+        const typesSvar = [
+            ...typesMedel,
             () => { const k=rand(2,5),m=rand(1,4),j=rand(1,4); return {expr:`${k}${v} + ${j}${v2} + ${m}${v}`,ans:`${k+m}${v} + ${j}${v2}`}; },
             () => { const k=rand(2,4),j=rand(2,4),c1=rand(1,6),c2=rand(1,6); return {expr:`${k}${v} + ${c1} + ${j}${v2} + ${c2}`,ans:`${k}${v} + ${j}${v2} + ${c1+c2}`}; },
             () => { const k=rand(2,5),m=rand(1,4),j=rand(1,4); return {expr:`${k}${v} − ${j}${v2} + ${m}${v}`,ans:`${k+m}${v} − ${j}${v2}`}; },
+            () => { const k=rand(3,6),m=rand(1,k-2),j=rand(2,4),l=rand(1,j-1); if(j<=1)return null; return {expr:`${k}${v} + ${j}${v2} − ${m}${v} − ${l}${v2}`,ans:`${coefStr(k-m,v)} + ${coefStr(j-l,v2)}`}; },
         ];
-        return pick(types)();
+
+        const pool = level === 'latt' ? typesLatt : level === 'svar' ? typesSvar : typesMedel;
+        for (let i = 0; i < 40; i++) { const r = pick(pool)(); if (r) return r; }
+        return { expr: `3${v} + 2${v}`, ans: `5${v}` };
     }
 
     container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px;';
@@ -452,21 +484,40 @@ function genTalföljder(container, answers, count) {
 
 function genEkvationer(container, answers, count) {
     container.className = '';
-    container.style.cssText = 'display:flex;flex-direction:column;gap:20px;';
+    const level = document.getElementById('alg-ekvationer-level')?.value ?? 'medel';
 
     function makeEq() {
         const v = pick(['x', 'y', 'a', 'n']);
-        const types = [
+
+        const typesLatt = [
             () => { const x=rand(3,20),a=rand(2,12); return {eq:`${v} + ${a} = ${x+a}`,ans:`${v} = ${x}`}; },
             () => { const x=rand(5,20),a=rand(2,8); return {eq:`${v} − ${a} = ${x-a}`,ans:`${v} = ${x}`}; },
             () => { const x=rand(2,12),k=rand(2,8); return {eq:`${k}${v} = ${k*x}`,ans:`${v} = ${x}`}; },
             () => { const q=rand(2,9),d=rand(2,6); return {eq:`${v} / ${d} = ${q}`,ans:`${v} = ${q*d}`}; },
+            () => { const x=rand(3,15),a=rand(2,10); return {eq:`${a} + ${v} = ${a+x}`,ans:`${v} = ${x}`}; },
+        ];
+
+        const typesMedel = [
+            ...typesLatt,
             () => { const x=rand(2,10),k=rand(2,5),a=rand(1,8); return {eq:`${k}${v} + ${a} = ${k*x+a}`,ans:`${v} = ${x}`}; },
             () => { const x=rand(2,10),k=rand(2,5),a=rand(1,8); return {eq:`${k}${v} − ${a} = ${k*x-a}`,ans:`${v} = ${x}`}; },
             () => { const x=rand(2,12),a=rand(x+1,x+12); return {eq:`${a} − ${v} = ${a-x}`,ans:`${v} = ${x}`}; },
-            () => { const x=rand(3,15),a=rand(2,10); return {eq:`${a} + ${v} = ${a+x}`,ans:`${v} = ${x}`}; },
         ];
-        return pick(types)();
+
+        const typesSvar = [
+            ...typesMedel,
+            // variabel på båda sidor: k1*v + a = k2*v + b
+            () => { const x=rand(2,12),k1=rand(3,6),k2=rand(1,k1-1),a=rand(1,10),b=a+(k1-k2)*x; return {eq:`${k1}${v} + ${a} = ${k2}${v} + ${b}`,ans:`${v} = ${x}`}; },
+            () => { const x=rand(2,12),k1=rand(3,6),k2=rand(1,k1-1),a=rand(1,10),b=(k1-k2)*x-a; if(b<0)return null; return {eq:`${k1}${v} − ${a} = ${k2}${v} + ${b}`,ans:`${v} = ${x}`}; },
+            () => { const x=rand(2,10),k1=rand(2,5),k2=rand(1,k1-1),c=rand(2,8); return {eq:`${k1}${v} = ${k2}${v} + ${c}`,ans:`${v} = ${Math.round(c/(k1-k2))}`}; },
+            // negativa lösningar
+            () => { const x=rand(1,8),a=rand(2,12); return {eq:`${v} + ${a} = ${a-x}`,ans:`${v} = −${x}`}; },
+            () => { const x=rand(1,8),k=rand(2,5),a=rand(1,6); return {eq:`${k}${v} + ${a} = ${a-k*x}`,ans:`${v} = −${x}`}; },
+        ];
+
+        const pool = level === 'latt' ? typesLatt : level === 'svar' ? typesSvar : typesMedel;
+        for (let i = 0; i < 40; i++) { const r = pick(pool)(); if (r) return r; }
+        return { eq: `${v} + 5 = 12`, ans: `${v} = 7` };
     }
 
     container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px;';
