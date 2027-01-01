@@ -52,6 +52,25 @@ const AREA_DEFAULT_COUNTS = {
 };
 
 // ── Category navigation ──────────────────────────────────────────────────────
+function showToast(text) {
+    let toast = document.getElementById('mk-toast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'mk-toast';
+        toast.className = 'no-print';
+        toast.style.cssText = 'position:fixed;bottom:72px;left:50%;transform:translateX(-50%) translateY(10px);background:#1a2e22;color:#f0ede6;padding:10px 22px;border-radius:2px;font-size:0.75rem;letter-spacing:0.04em;z-index:9999;opacity:0;transition:opacity 0.18s,transform 0.18s;pointer-events:none;white-space:nowrap;font-family:Inter,sans-serif;';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = text;
+    toast.style.opacity = '1';
+    toast.style.transform = 'translateX(-50%) translateY(0)';
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(-50%) translateY(10px)';
+    }, 2500);
+}
+
 function toggleCategory(id) {
     const items = document.getElementById('cat-' + id);
     const chev = document.getElementById('chev-' + id);
@@ -447,11 +466,7 @@ function addSectionToDraft() {
             currentSectionZoom = draftSections.length > 0 ? currentSectionZoom : 1.0;
             renderPreview(); applyZoom();
             requestAnimationFrame(fitSectionsToPage);
-            const msg = document.getElementById('section-limit-msg');
-            if (msg) {
-                msg.textContent = 'För trångt — lägg till i häfte och börja ny sida.';
-                msg.style.display = 'block';
-            }
+            showToast('För trångt — lägg till i häfte och börja ny sida.');
         } else {
             persistDraft();
         }
