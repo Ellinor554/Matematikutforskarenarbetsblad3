@@ -448,10 +448,7 @@ window.updateGeometriSettings  = geometri.updateGeometriSettings;
 loadSavedBooklets();
 loadDraft();
 renderPreview();
-requestAnimationFrame(() => {
-    setArea('räkning');
-    updateBookletCounter();
-    renderBookletSidebar();
-    renderSavedBooklets();
-    applyZoom();
-});
+updateBookletCounter();
+renderBookletSidebar();
+renderSavedBooklets();
+applyZoom();
