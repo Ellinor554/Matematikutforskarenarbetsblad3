@@ -86,18 +86,17 @@ export function generate(container, answers, count) {
     const seenTimes = new Set();
 
     if (mode === 'analog-write') {
-        applyAdaptiveGrid(container, 4);
+        applyAdaptiveGrid(container, 3);
         for (let i = 0; i < (count || 12); i++) {
             const { h, m } = pickClockTime(seenTimes, allowedMins);
             const mStr = m < 10 ? '0' + m : m;
             answers.push(h + ':' + mStr + ' (fm) / ' + (h + 12) + ':' + mStr + ' (em)');
             const div = document.createElement('div');
-            div.className = 'flex flex-col items-center';
-            div.style.cssText = 'gap:4px;padding:4px 2px;';
-            div.innerHTML = makeClockSVG(h, m, true, 75) +
-                '<div style="display:flex;flex-direction:column;gap:7px;width:100%;margin-top:10px;">' +
-                '<div style="display:flex;align-items:center;gap:5px;font-size:9px;"><span style="white-space:nowrap;font-weight:700;color:#444;">Fm:</span><div style="flex:1;border-bottom:1.5px solid #999;height:16px;"></div></div>' +
-                '<div style="display:flex;align-items:center;gap:5px;font-size:9px;"><span style="white-space:nowrap;font-weight:700;color:#444;">Em:</span><div style="flex:1;border-bottom:1.5px solid #999;height:16px;"></div></div></div>';
+            div.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 4px;';
+            div.innerHTML = makeClockSVG(h, m, true, 80) +
+                '<div style="display:flex;flex-direction:column;gap:8px;width:100%;margin-top:6px;">' +
+                '<div style="display:flex;align-items:center;gap:6px;font-size:9.5px;"><span style="white-space:nowrap;font-weight:700;color:#444;min-width:22px;">Fm:</span><div style="flex:1;border-bottom:1.5px solid #999;height:18px;"></div></div>' +
+                '<div style="display:flex;align-items:center;gap:6px;font-size:9.5px;"><span style="white-space:nowrap;font-weight:700;color:#444;min-width:22px;">Em:</span><div style="flex:1;border-bottom:1.5px solid #999;height:18px;"></div></div></div>';
             container.appendChild(div);
         }
     } else if (mode === 'analog-draw') {
