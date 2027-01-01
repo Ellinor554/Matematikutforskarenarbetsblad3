@@ -110,7 +110,6 @@ function loadDraft() {
     try {
         const data = JSON.parse(localStorage.getItem('mk_draft') || 'null');
         if (data?.pages?.length > 0) { bookletPages = data.pages; pageCounter = data.pageCounter || data.pages.length; }
-        if (data?.sections?.length > 0) { draftSections = data.sections; }
     } catch (e) {}
 }
 
