@@ -348,7 +348,7 @@ function genForenkla(container, answers, count) {
 
 function genTalföljder(container, answers, count) {
     container.className = '';
-    container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:24px;';
+    container.style.cssText = 'display:flex;flex-direction:column;gap:0;';
 
     function makeSeq() {
         const types = [
@@ -379,11 +379,10 @@ function genTalföljder(container, answers, count) {
         }).join('<span style="display:inline-flex;align-items:center;color:#d0ccc6;font-size:0.75rem;padding:0 1px;">›</span>');
 
         const div = document.createElement('div');
-        div.style.cssText = 'display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid #ede9e3;border-radius:8px;';
+        div.style.cssText = 'display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid #ede9e3;';
         div.innerHTML =
-            `<div style="display:flex;align-items:baseline;gap:6px;">${numLabel(i)}
-                <span style="font-size:0.6rem;color:#9c9890;letter-spacing:0.04em;">Fortsätt talföljden</span></div>
-            <div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;">${boxesHTML}</div>`;
+            `<span style="font-size:0.85rem;font-weight:700;color:#9ca3af;flex-shrink:0;min-width:22px;">${i + 1}.</span>` +
+            `<div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;">${boxesHTML}</div>`;
         container.appendChild(div);
     }
 }
