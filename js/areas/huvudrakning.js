@@ -134,8 +134,12 @@ export function generate(container, answers, count) {
 
     const seen = new Set();
     const n = count || 30;
-    container.style.cssText = `display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:repeat(${Math.ceil(n/3)},auto);grid-auto-flow:column;gap:0;`;
+    container.style.cssText = 'display:flex;flex-direction:column;';
     container.appendChild(makeInstruction('Räkna i huvudet och skriv svaret.'));
+
+    const grid = document.createElement('div');
+    grid.style.cssText = `display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:repeat(${Math.ceil(n/3)},1fr);grid-auto-flow:column;gap:0;flex:1;`;
+    container.appendChild(grid);
 
     for (let i = 0; i < n; i++) {
         let task;
@@ -152,6 +156,6 @@ export function generate(container, answers, count) {
             `<span style="font-size:0.8rem;font-weight:700;color:#9ca3af;flex-shrink:0;min-width:20px;">${i + 1}.</span>` +
             `<span style="font-family:'Crimson Pro',serif;font-size:1.1rem;color:#1c2219;white-space:nowrap;">${task.expr} =</span>` +
             `<div style="flex:1;border-bottom:1.5px solid #b0aba3;min-width:30px;"></div>`;
-        container.appendChild(div);
+        grid.appendChild(div);
     }
 }
