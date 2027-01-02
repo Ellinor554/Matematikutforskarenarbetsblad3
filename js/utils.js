@@ -1,6 +1,6 @@
 export function makeInstruction(text) {
     const div = document.createElement('div');
-    div.style.cssText = 'grid-column:1/-1;width:100%;font-size:0.78rem;color:#374151;font-style:italic;margin-bottom:2px;padding-bottom:6px;border-bottom:1px solid #e5e7eb;';
+    div.style.cssText = 'grid-column:1/-1;width:100%;font-size:0.78rem;color:#374151;font-style:italic;margin-bottom:2px;';
     div.textContent = text;
     return div;
 }
