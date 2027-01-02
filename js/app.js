@@ -54,6 +54,11 @@ let worksheetTitle = '';
 let currentSectionZoom = 1.0;
 const MAX_TASKS_PER_PAGE = 20;
 
+// AREA_DEFAULT_COUNTS — standardantal uppgifter per område vid start.
+// Värdet ska matcha det vanligaste underlägets interna fallback i generate().
+// OBS: områden med multi-läge (klockan, volym, skala, algebra) hanterar
+// per-läge-antal i sin updateXxxSettings() som anropar window.setTaskCount().
+// När du lägger till ett nytt område: lägg alltid till en post här.
 const AREA_DEFAULT_COUNTS = {
     'räkning': 15, 'decimaltal': 20, 'bråk': 12, 'tallinjer': 6,
     'volym': 18, 'skala': 18, 'geometri_objekt': 6, 'klockan': 12, 'koordinater': 2, 'algebra': 8, 'huvudräkning': 30,
