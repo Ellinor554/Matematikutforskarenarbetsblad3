@@ -23,6 +23,11 @@ export function updateVolymSettings() {
     const titleEl = document.getElementById('paper-title');
     const settingsTitle = document.getElementById('settings-title');
 
+    const counts = { omvandling: 18, berakna: 6 };
+    if (window.setTaskCount) window.setTaskCount(counts[cat] || 6);
+    const countInput = document.getElementById('task-count-input');
+    if (countInput) countInput.value = counts[cat] || 6;
+
     if (cat === 'omvandling') {
         if (titleEl) titleEl.innerText = 'Volym: Volymomvandling';
         if (settingsTitle) settingsTitle.textContent = 'Volymomvandling';

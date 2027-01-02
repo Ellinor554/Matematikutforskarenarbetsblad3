@@ -4,7 +4,7 @@ export function settings() {
     return `
         <div>
             <label class="block font-bold text-soft-text uppercase tracking-widest" style="font-size:0.75rem;margin-bottom:4px;">Typ</label>
-            <select id="clock-mode" onchange="generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
+            <select id="clock-mode" onchange="updateKlockanSettings(); generateWorksheet()" class="w-full px-4 bg-soft-bg border-none rounded-xl" style="height:38px;font-size:0.85rem;">
                 <option value="analog-write">Analog – Skriv tid</option>
                 <option value="analog-draw">Analog – Rita visare</option>
                 <option value="digital">Text till digital</option>
@@ -24,6 +24,15 @@ export function settings() {
 export function initSettings() {
     const title = document.getElementById('paper-title');
     if (title) title.innerText = 'Klockan';
+    updateKlockanSettings();
+}
+
+export function updateKlockanSettings() {
+    const mode = document.getElementById('clock-mode')?.value || 'analog-write';
+    const count = mode === 'interval' ? 8 : 12;
+    const countInput = document.getElementById('task-count-input');
+    if (countInput) countInput.value = count;
+    if (window.setTaskCount) window.setTaskCount(count);
 }
 
 const SW_NUMS = ['', 'ett', 'två', 'tre', 'fyra', 'fem', 'sex', 'sju', 'åtta', 'nio', 'tio', 'elva', 'tolv'];

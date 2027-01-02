@@ -21,6 +21,11 @@ export function updateSkalaSettings() {
     const settingsTitle = document.getElementById('settings-title');
     if (!subSettings) return;
 
+    const counts = { langdomvandling: 18, skala: 8 };
+    if (window.setTaskCount) window.setTaskCount(counts[category] || 8);
+    const countInput = document.getElementById('task-count-input');
+    if (countInput) countInput.value = counts[category] || 8;
+
     if (category === 'langdomvandling') {
         if (titleEl) titleEl.innerText = 'Skala & Längd';
         if (settingsTitle) settingsTitle.textContent = 'Längdomvandling';

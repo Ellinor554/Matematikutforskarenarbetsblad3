@@ -655,6 +655,7 @@ window.updateMaxForDigits      = rakning.updateMaxForDigits;
 window.toggleDecimalsSettings  = rakning.toggleDecimalsSettings;
 window.updateDecimaltalSettings = decimaltal.updateDecimaltalSettings;
 window.updateBråkSettings      = brak.updateBråkSettings;
+window.updateKlockanSettings   = klockan.updateKlockanSettings;
 window.updateVolymSettings     = volym.updateVolymSettings;
 window.updateSkalaSettings     = skala.updateSkalaSettings;
 window.updateSkalaScales       = skala.updateSkalaScales;
