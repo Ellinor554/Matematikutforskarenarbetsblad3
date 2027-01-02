@@ -396,8 +396,8 @@ function renderPreview() {
           `<div id="sections-scale-wrapper" style="overflow:hidden;">` +
           draftSections.map((s, i) => `
             <div style="position:relative;${i > 0 ? 'margin-top:14px;padding-top:14px;border-top:1.5px solid #e8e3db;' : ''}">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                    <span style="font-size:0.5rem;letter-spacing:0.25em;color:#c4a46b;text-transform:uppercase;font-weight:600;">${s.title}</span>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                    <span style="font-size:0.68rem;letter-spacing:0.12em;color:#6b7280;text-transform:uppercase;font-weight:700;">${s.title}</span>
                     <button onclick="removeSectionFromDraft(${s.id})" style="border:none;background:transparent;cursor:pointer;color:#bbb;font-size:0.65rem;padding:0;line-height:1;transition:color 0.15s;" onmouseover="this.style.color='#b04040'" onmouseout="this.style.color='#bbb'" title="Ta bort">&#x2715;</button>
                 </div>
                 <div class="${s.contentClass}" style="${s.contentStyle}">${s.contentHTML}</div>
@@ -533,7 +533,7 @@ function addToBooklet() {
         contentStyle = '';
         contentHTML = draftSections.map((s, i) => `
             <div style="${i > 0 ? 'margin-top:14px;padding-top:14px;border-top:1px solid #e8e3db;' : ''}">
-                ${isHeterogeneous ? `<div style="font-size:0.5rem;letter-spacing:0.25em;color:#9b8963;text-transform:uppercase;font-weight:600;margin-bottom:5px;">${s.title}</div>` : ''}
+                <div style="font-size:0.68rem;letter-spacing:0.12em;color:#6b7280;text-transform:uppercase;font-weight:700;margin-bottom:5px;">${s.title}</div>
                 <div class="${s.contentClass}" style="${s.contentStyle}">${s.contentHTML}</div>
             </div>`).join('');
     }
