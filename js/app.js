@@ -241,10 +241,20 @@ function fitSectionsToPage() {
     const wrapper = document.getElementById('sections-scale-wrapper');
     const container = document.getElementById('sections-flex-container');
     if (!wrapper || !container) return;
+
+    // Reset zoom and any previously set content heights so we measure natural sizes
     wrapper.style.zoom = '1';
+    wrapper.querySelectorAll('.section-content-div').forEach(el => { el.style.height = ''; });
+
     const available = container.clientHeight;
-    const natural = wrapper.scrollHeight;
+    let titleOverhead = 0;
+    wrapper.querySelectorAll('.draft-section-title-row').forEach(el => {
+        titleOverhead += el.offsetHeight + 5; // 5px = margin-bottom
+    });
+    // Natural = total content height (sections + separators) without title rows
+    const natural = wrapper.scrollHeight - titleOverhead;
     const tightMsg = document.getElementById('section-tight-msg');
+
     if (natural > available && available > 0) {
         const ratio = available / natural;
         wrapper.style.zoom = String(ratio.toFixed(4));
@@ -254,6 +264,22 @@ function fitSectionsToPage() {
         currentSectionZoom = 1.0;
         if (tightMsg) tightMsg.style.display = 'none';
     }
+
+    // Set explicit heights on content divs to replicate preview's flex:1 row-stretching.
+    // In preview, content-area has flex:1 giving the grid a definite height → rows stretch.
+    // Here we compute how much logical space each section content area gets.
+    const n = draftSections.length;
+    if (n > 0) {
+        const separatorOverhead = n > 1 ? (n - 1) * 30 : 0; // ~30px per separator (margin+padding+border)
+        const logicalTotal = available / currentSectionZoom;
+        const perHeight = Math.floor((logicalTotal - titleOverhead - separatorOverhead) / n);
+        if (perHeight > 0) {
+            wrapper.querySelectorAll('.section-content-div').forEach(el => {
+                el.style.height = perHeight + 'px';
+            });
+        }
+    }
+
     updateSectionBtn();
 }
 
@@ -384,8 +410,8 @@ function renderPreview() {
     html += bookletPages.map((page, i) => `
         <div class="a4-page">
             ${PAGE_HEADER.replace('__TITLE__', page.title)}
-            <div style="flex:1;min-height:0;overflow:hidden;">
-                <div class="${page.contentClass}" style="${page.contentStyle ? page.contentStyle + ';' : ''}zoom:${(page.zoom || 1).toFixed(4)};">${page.contentHTML}</div>
+            <div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;">
+                <div class="${page.contentClass}" style="${page.contentStyle ? page.contentStyle + ';' : ''}flex:1;min-height:0;zoom:${(page.zoom || 1).toFixed(4)};">${page.contentHTML}</div>
             </div>
             ${makePageFooter(i + 1, totalBookletPages)}
         </div>`).join('');
@@ -395,12 +421,12 @@ function renderPreview() {
         : `<div id="sections-flex-container" style="flex:1;min-height:0;overflow:hidden;">` +
           `<div id="sections-scale-wrapper" style="overflow:hidden;">` +
           draftSections.map((s, i) => `
-            <div style="position:relative;${i > 0 ? 'margin-top:14px;padding-top:14px;border-top:1.5px solid #e8e3db;' : ''}">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <div style="${i > 0 ? 'margin-top:14px;padding-top:14px;border-top:1.5px solid #e8e3db;' : ''}">
+                <div class="draft-section-title-row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
                     <span style="font-size:0.68rem;letter-spacing:0.12em;color:#6b7280;text-transform:uppercase;font-weight:700;">${s.title}</span>
                     <button onclick="removeSectionFromDraft(${s.id})" style="border:none;background:transparent;cursor:pointer;color:#bbb;font-size:0.65rem;padding:0;line-height:1;transition:color 0.15s;" onmouseover="this.style.color='#b04040'" onmouseout="this.style.color='#bbb'" title="Ta bort">&#x2715;</button>
                 </div>
-                <div class="${s.contentClass}" style="${s.contentStyle}">${s.contentHTML}</div>
+                <div class="section-content-div ${s.contentClass}" style="${s.contentStyle}">${s.contentHTML}</div>
             </div>`).join('') + `</div></div>`;
 
     const autoTitle = draftSections.length === 0
