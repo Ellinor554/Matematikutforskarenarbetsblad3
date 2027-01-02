@@ -23,15 +23,6 @@ svg { max-width: 100%; height: auto; }
     #sections-flex-container { overflow: hidden !important; }
     #sections-scale-wrapper { overflow: hidden !important; }
     body.printing-booklet .draft-page { display: none !important; }
-    .halvark-page {
-        padding: 0 !important;
-    }
-    .halvark-half {
-        height: 148.5mm !important;
-        padding: 10mm 14mm 8mm !important;
-        overflow: hidden !important;
-        box-sizing: border-box !important;
-    }
 }
 
 .a4-page {
@@ -41,33 +32,6 @@ svg { max-width: 100%; height: auto; }
     margin-bottom: 24px; overflow: hidden; display: flex; flex-direction: column;
 }
 
-.halvark-page {
-    padding: 0;
-}
-.halvark-half {
-    height: 148.5mm;
-    padding: 10mm 14mm 8mm;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-.halvark-cut {
-    border-top: 2px dashed #bbb;
-    position: relative;
-    flex-shrink: 0;
-}
-.halvark-cut::before {
-    content: "✂";
-    position: absolute;
-    left: 6mm;
-    top: -11px;
-    font-size: 14px;
-    color: #bbb;
-    background: white;
-    padding: 0 2mm;
-    line-height: 1;
-}
 
 .math-grid {
     display: inline-grid;
