@@ -251,6 +251,12 @@ function fitSectionsToPage() {
     wrapper.querySelectorAll('.draft-section-title-row').forEach(el => {
         titleOverhead += el.offsetHeight + 5; // 5px = margin-bottom
     });
+
+    // Measure natural content heights BEFORE applying zoom (zoom would affect measurements)
+    const contentDivs = Array.from(wrapper.querySelectorAll('.section-content-div'));
+    const naturalHeights = contentDivs.map(el => el.scrollHeight);
+    const totalNatural = naturalHeights.reduce((a, b) => a + b, 0);
+
     // Natural = total content height (sections + separators) without title rows
     const natural = wrapper.scrollHeight - titleOverhead;
     const tightMsg = document.getElementById('section-tight-msg');
@@ -266,18 +272,17 @@ function fitSectionsToPage() {
     }
 
     // Set explicit heights on content divs to replicate preview's flex:1 row-stretching.
-    // In preview, content-area has flex:1 giving the grid a definite height → rows stretch.
-    // Here we compute how much logical space each section content area gets.
-    const n = draftSections.length;
-    if (n > 0) {
-        const separatorOverhead = n > 1 ? (n - 1) * 30 : 0; // ~30px per separator (margin+padding+border)
-        const logicalTotal = available / currentSectionZoom;
-        const perHeight = Math.floor((logicalTotal - titleOverhead - separatorOverhead) / n);
-        if (perHeight > 0) {
-            wrapper.querySelectorAll('.section-content-div').forEach(el => {
-                el.style.height = perHeight + 'px';
-            });
-        }
+    // Each section gets its natural height + a proportional share of leftover space.
+    // This prevents clipping (natural height respected) while filling the page.
+    if (contentDivs.length > 0) {
+        const n = contentDivs.length;
+        const separatorOverhead = n > 1 ? (n - 1) * 30 : 0;
+        const logicalContentTotal = (available / currentSectionZoom) - titleOverhead - separatorOverhead;
+        const extra = Math.max(0, logicalContentTotal - totalNatural);
+        contentDivs.forEach((el, i) => {
+            const proportion = totalNatural > 0 ? naturalHeights[i] / totalNatural : 1 / n;
+            el.style.height = Math.floor(naturalHeights[i] + extra * proportion) + 'px';
+        });
     }
 
     updateSectionBtn();
