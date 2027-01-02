@@ -21,6 +21,17 @@ export function settings() {
         </div>`;
 }
 
+export function getTitle() {
+    const mode = document.getElementById('clock-mode')?.value || 'analog-write';
+    const names = {
+        'analog-write': 'Klockan – Skriv tiden',
+        'analog-draw':  'Klockan – Rita visarna',
+        'digital':      'Klockan – Digital tid',
+        'interval':     'Klockan – Tidsskillnad',
+    };
+    return names[mode] || 'Klockan';
+}
+
 export function initSettings() {
     const title = document.getElementById('paper-title');
     if (title) title.innerText = 'Klockan';
@@ -87,6 +98,13 @@ function pickClockTime(seen, allowedMins) {
     return { h, m };
 }
 
+function makeInstruction(text) {
+    const div = document.createElement('div');
+    div.style.cssText = 'grid-column:1/-1;font-size:0.78rem;color:#374151;font-style:italic;margin-bottom:2px;padding-bottom:6px;border-bottom:1px solid #e5e7eb;';
+    div.textContent = text;
+    return div;
+}
+
 export function generate(container, answers, count) {
     const mode = document.getElementById('clock-mode')?.value || 'analog-write';
     const difficulty = document.getElementById('clock-difficulty')?.value || 'five';
@@ -96,6 +114,7 @@ export function generate(container, answers, count) {
 
     if (mode === 'analog-write') {
         applyAdaptiveGrid(container, 3);
+        container.appendChild(makeInstruction('Vad är klockan? Skriv tiden under varje klocka.'));
         for (let i = 0; i < (count || 12); i++) {
             const { h, m } = pickClockTime(seenTimes, allowedMins);
             const mStr = m < 10 ? '0' + m : m;
@@ -110,6 +129,7 @@ export function generate(container, answers, count) {
         }
     } else if (mode === 'analog-draw') {
         applyAdaptiveGrid(container, 4);
+        container.appendChild(makeInstruction('Rita ut minutvisare och timvisare på varje klocka.'));
         for (let i = 0; i < (count || 12); i++) {
             const { h, m } = pickClockTime(seenTimes, allowedMins);
             const mStr = m < 10 ? '0' + m : m;
@@ -122,6 +142,7 @@ export function generate(container, answers, count) {
         }
     } else if (mode === 'digital') {
         applyAdaptiveGrid(container, 2);
+        container.appendChild(makeInstruction('Skriv om tiderna till digital form (t.ex. 14:30).'));
         for (let i = 0; i < (count || 12); i++) {
             const { h, m } = pickClockTime(seenTimes, allowedMins);
             const mStr = m < 10 ? '0' + m : m;
@@ -144,6 +165,7 @@ export function generate(container, answers, count) {
         }
     } else if (mode === 'interval') {
         applyAdaptiveGrid(container, 2);
+        container.appendChild(makeInstruction('Räkna ut hur lång tid det är mellan klocka A och klocka B.'));
         const safeMins = allowedMins.length > 0 ? allowedMins : [0, 15, 30, 45];
         for (let i = 0; i < (count || 8); i++) {
             let h1, m1, h2, m2, t1, t2, attempts2 = 0;
