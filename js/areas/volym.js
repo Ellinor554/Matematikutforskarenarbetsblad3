@@ -76,7 +76,7 @@ function drawRatblock() {
     const pt = (x, y) => `${x.toFixed(1)},${y.toFixed(1)}`;
     const f_bl = pt(ox, oy), f_br = pt(ox+fw, oy), f_tr = pt(ox+fw, oy-fh), f_tl = pt(ox, oy-fh);
     const b_bl = pt(ox+dx, oy-dy), b_br = pt(ox+fw+dx, oy-dy), b_tr = pt(ox+fw+dx, oy-fh-dy), b_tl = pt(ox+dx, oy-fh-dy);
-    const svg = `<svg viewBox="0 0 ${totalW} ${totalH}" preserveAspectRatio="xMidYMid meet" style="max-width:200px;max-height:160px;display:block;">
+    const svg = `<svg viewBox="0 0 ${totalW} ${totalH}" preserveAspectRatio="xMidYMid meet" style="max-width:180px;max-height:130px;display:block;">
       <line x1="${(ox+dx).toFixed(1)}" y1="${(oy-dy).toFixed(1)}" x2="${(ox+fw+dx).toFixed(1)}" y2="${(oy-dy).toFixed(1)}" stroke="#aaa" stroke-width="1.2" stroke-dasharray="4,3"/>
       <line x1="${(ox+dx).toFixed(1)}" y1="${(oy-fh-dy).toFixed(1)}" x2="${(ox+fw+dx).toFixed(1)}" y2="${(oy-fh-dy).toFixed(1)}" stroke="#aaa" stroke-width="1.2" stroke-dasharray="4,3"/>
       <line x1="${(ox+dx).toFixed(1)}" y1="${(oy-dy).toFixed(1)}" x2="${(ox+dx).toFixed(1)}" y2="${(oy-fh-dy).toFixed(1)}" stroke="#aaa" stroke-width="1.2" stroke-dasharray="4,3"/>
@@ -98,7 +98,7 @@ function drawCylinder() {
     const PAD = 14;
     const cx = PAD + ew / 2, topY = PAD + eh / 2, botY = topY + cylH;
     const totalW = PAD + ew + PAD, totalH = botY + eh / 2 + PAD;
-    const svg = `<svg viewBox="0 0 ${totalW} ${totalH}" preserveAspectRatio="xMidYMid meet" style="max-width:120px;max-height:160px;display:block;">
+    const svg = `<svg viewBox="0 0 ${totalW} ${totalH}" preserveAspectRatio="xMidYMid meet" style="max-width:100px;max-height:130px;display:block;">
       <ellipse cx="${cx}" cy="${botY}" rx="${ew/2}" ry="${eh/2}" fill="#dde4ed" stroke="black" stroke-width="1.8"/>
       <rect x="${cx - ew/2}" y="${topY}" width="${ew}" height="${cylH}" fill="white" stroke="none"/>
       <line x1="${cx - ew/2}" y1="${topY}" x2="${cx - ew/2}" y2="${botY}" stroke="black" stroke-width="1.8"/>
@@ -174,13 +174,13 @@ export function generate(container, answers, count) {
             seen.add(result.key);
             answers.push(result.answer);
             const div = document.createElement('div');
-            div.style.cssText = 'display:flex;flex-direction:column;align-items:center;padding:12px 8px;border:1px solid #f0f0f0;border-radius:12px;';
+            div.style.cssText = 'display:flex;flex-direction:column;align-items:center;padding:8px 6px;border:1px solid #f0f0f0;border-radius:12px;';
             div.innerHTML = `
-                <span style="align-self:flex-start;font-size:8px;font-weight:700;color:#d1d5db;text-transform:uppercase;margin-bottom:6px;">#${i+1}</span>
+                <span style="align-self:flex-start;font-size:8px;font-weight:700;color:#d1d5db;text-transform:uppercase;margin-bottom:4px;">#${i+1}</span>
                 <div style="width:100%;display:flex;justify-content:center;align-items:center;">${result.svg}</div>
-                <div style="margin-top:6px;margin-bottom:2px;text-align:center;">${result.dims}</div>
-                <p style="font-size:0.82rem;font-weight:600;color:#6b7280;text-align:center;margin-top:4px;margin-bottom:2px;">Beräkna volymen.</p>
-                <p style="font-size:0.82rem;margin-top:2px;">Svar: _________________</p>`;
+                <div style="margin-top:4px;margin-bottom:2px;text-align:center;">${result.dims}</div>
+                <p style="font-size:0.82rem;font-weight:600;color:#6b7280;text-align:center;margin-top:2px;margin-bottom:1px;">Beräkna volymen.</p>
+                <p style="font-size:0.82rem;margin-top:1px;">Svar: _________________</p>`;
             container.appendChild(div);
         }
     }
