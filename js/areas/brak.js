@@ -1,3 +1,5 @@
+import { makeInstruction } from '../utils.js';
+
 export function settings() {
     return `
         <div>
@@ -116,6 +118,7 @@ export function generate(container, answers, count) {
         const style = document.getElementById('frac-style')?.value || 'circle';
         container.className = '';
         container.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:12px;';
+        container.appendChild(makeInstruction('Skriv bråket som visar den skuggade delen.'));
         const seen = new Set();
         for (let i = 0; i < (count || 15); i++) {
             let den, num, dedupAttempts = 0;
@@ -136,6 +139,7 @@ export function generate(container, answers, count) {
 
     } else if (fracTaskType === 'addsub') {
         container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px;';
+        container.appendChild(makeInstruction('Beräkna och skriv svaret som ett bråk.'));
         const dens = getCheckedDenominators();
         const seenAdd = new Set();
         for (let i = 0; i < (count || 12); i++) {
@@ -161,6 +165,7 @@ export function generate(container, answers, count) {
 
     } else if (fracTaskType === 'fracpct') {
         container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px;';
+        container.appendChild(makeInstruction('Skriv om varje bråk till procent.'));
         const pairs = [
             {num:1,den:2,pct:50},{num:1,den:4,pct:25},{num:3,den:4,pct:75},{num:1,den:5,pct:20},
             {num:2,den:5,pct:40},{num:3,den:5,pct:60},{num:4,den:5,pct:80},{num:1,den:10,pct:10},
@@ -183,6 +188,7 @@ export function generate(container, answers, count) {
 
     } else if (fracTaskType === 'compare') {
         container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px;';
+        container.appendChild(makeInstruction('Jämför bråken och skriv < , > eller = i rutan.'));
         const denList = getCheckedDenominators();
         const allDens = [2, 3, 4, 5, 6, 8, 10, 12];
         const seenCmp = new Set();
@@ -207,6 +213,7 @@ export function generate(container, answers, count) {
 
     } else if (fracTaskType === 'mixed') {
         container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:18px 24px;';
+        container.appendChild(makeInstruction('Skriv om till blandad form eller bråkform enligt anvisning.'));
         const dens2 = [2, 3, 4, 5, 6, 8, 10];
         const seenMix = new Set();
         for (let i = 0; i < (count || 10); i++) {
@@ -235,6 +242,7 @@ export function generate(container, answers, count) {
 
     } else if (fracTaskType === 'simplify') {
         container.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:16px 20px;';
+        container.appendChild(makeInstruction('Förkorta eller förläng bråken enligt anvisning.'));
         const factors = [2, 3, 4, 5, 6];
         const baseNumers = [1, 2, 3, 4, 5, 6];
         const baseDens = [2, 3, 4, 5, 6, 7, 8, 10];
@@ -263,6 +271,7 @@ export function generate(container, answers, count) {
         }
 
     } else if (fracTaskType === 'triple') {
+        container.appendChild(makeInstruction('Fyll i de tomma rutorna – varje rad ska visa samma värde som bråk, decimal och procent.'));
         const allTriples = [
             {f:'1/2',den:2,d:'0,5',p:'50%'},{f:'1/4',den:4,d:'0,25',p:'25%'},{f:'3/4',den:4,d:'0,75',p:'75%'},
             {f:'1/5',den:5,d:'0,2',p:'20%'},{f:'2/5',den:5,d:'0,4',p:'40%'},{f:'3/5',den:5,d:'0,6',p:'60%'},

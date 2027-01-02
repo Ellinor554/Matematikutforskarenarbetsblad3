@@ -1,3 +1,5 @@
+import { makeInstruction } from '../utils.js';
+
 export function settings() {
     const units = ['mil', 'km', 'm', 'dm', 'cm', 'mm'];
     return `
@@ -50,6 +52,7 @@ export function generate(container, answers, count) {
     const direction = document.getElementById('lengd-direction')?.value || 'storre';
     container.className = '';
     container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px 50px;';
+    container.appendChild(makeInstruction('Fyll i de saknade längderna och skriv svaret med rätt enhet.'));
     const tasks = [];
     const seen = new Set();
     let safetyLimit = 1800;

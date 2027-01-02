@@ -1,3 +1,5 @@
+import { makeInstruction } from '../utils.js';
+
 export function settings() {
     return `
         <div>
@@ -96,6 +98,7 @@ export function generate(container, answers, count) {
 
     container.className = '';
     container.style.cssText = 'display:flex;flex-direction:column;gap:20px;';
+    container.appendChild(makeInstruction(taskType === 'satt_ut' ? 'Sätt ut punkterna i koordinatsystemet.' : 'Läs av och skriv koordinaterna för varje punkt.'));
 
     function genKoordPoints(sysType) {
         const isFirst = sysType === 'first_quadrant';

@@ -1,4 +1,4 @@
-import { applyAdaptiveGrid } from '../utils.js';
+import { applyAdaptiveGrid, makeInstruction } from '../utils.js';
 
 export function settings() {
     return `
@@ -79,6 +79,7 @@ export function generate(container, answers, count) {
     }
 
     if (sub === 'addition' || sub === 'subtraktion') {
+        container.appendChild(makeInstruction('Beräkna och skriv svaret. Kom ihåg att rikta upp decimaltecknen.'));
         const isSubtraction = sub === 'subtraktion';
         const seen = new Set();
         for (let i = 0; i < (count || 20); i++) {
@@ -102,6 +103,7 @@ export function generate(container, answers, count) {
             container.appendChild(div);
         }
     } else if (sub === 'brakform') {
+        container.appendChild(makeInstruction('Skriv om varje bråk till decimalform.'));
         const seen = new Set();
         const brakformMaxTasks = precisionVal === '0' ? 20 : Math.min(20, parseInt(precisionVal) - 1);
         for (let i = 0; i < (count || brakformMaxTasks); i++) {
@@ -124,6 +126,7 @@ export function generate(container, answers, count) {
     } else if (sub === 'avrundning') {
         container.className = '';
         container.style.cssText = 'display:flex;flex-direction:column;gap:0;width:100%;';
+        container.appendChild(makeInstruction('Runda av till närmaste heltal, tiondel eller hundradel.'));
         const roundTarget = precisionVal;
         const seen = new Set();
         const targetNames = { heltal: 'heltal', '1': 'tiondel', '2': 'hundradel' };

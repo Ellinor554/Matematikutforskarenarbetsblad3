@@ -1,4 +1,4 @@
-import { applyAdaptiveGrid } from '../utils.js';
+import { applyAdaptiveGrid, makeInstruction } from '../utils.js';
 
 const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -220,6 +220,7 @@ function genNumeriska(container, answers, count) {
 
     container.className = '';
     container.style.cssText = 'display:flex;flex-direction:column;gap:20px;padding:4px 4px;';
+    container.appendChild(makeInstruction('Beräkna värdet av varje uttryck. Tänk på räkneordningen.'));
 
     for (let i = 0; i < count; i++) {
         const { expr, ans } = makeExpr();
@@ -317,6 +318,7 @@ function genAlgebraiska(container, answers, count) {
     }
 
     container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px;';
+    container.appendChild(makeInstruction('Beräkna värdet av varje algebraiskt uttryck.'));
 
     const seenAlg = new Set();
     for (let i = 0; i < count; i++) {
@@ -381,6 +383,7 @@ function genForenkla(container, answers, count) {
     }
 
     container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px;';
+    container.appendChild(makeInstruction('Förenkla uttrycken så långt det går.'));
 
     const seenFor = new Set();
     for (let i = 0; i < count; i++) {
@@ -407,6 +410,7 @@ function genForenkla(container, answers, count) {
 function genTalföljder(container, answers, count) {
     container.className = '';
     container.style.cssText = 'display:flex;flex-direction:column;gap:0;';
+    container.appendChild(makeInstruction('Fortsätt talföljden och skriv de tre nästa talen.'));
 
     const level = document.getElementById('alg-taljfoljder-level')?.value ?? 'medel';
 
@@ -521,6 +525,7 @@ function genEkvationer(container, answers, count) {
     }
 
     container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px;';
+    container.appendChild(makeInstruction('Lös ekvationerna. Visa dina uträkningar.'));
 
     const seenEkv = new Set();
     for (let i = 0; i < count; i++) {

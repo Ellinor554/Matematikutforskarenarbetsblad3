@@ -1,3 +1,5 @@
+import { makeInstruction } from '../utils.js';
+
 export function settings() {
     return `
         <div>
@@ -78,6 +80,7 @@ export function generate(container, answers, count) {
     const FORSTORING_SCALES  = ['2:1', '5:1', '10:1', '20:1', '50:1', '100:1'];
     container.className = '';
     container.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px;';
+    container.appendChild(makeInstruction('Beräkna sträckans längd på ritningen eller i verkligheten. Visa dina uträkningar.'));
     const seen = new Set();
     let generated = 0, safetyLimit = 200;
 

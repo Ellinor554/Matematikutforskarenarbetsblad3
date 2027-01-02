@@ -1,4 +1,4 @@
-import { applyAdaptiveGrid } from '../utils.js';
+import { applyAdaptiveGrid, makeInstruction } from '../utils.js';
 
 export function settings() {
     return `
@@ -154,6 +154,7 @@ export function generate(container, answers, count) {
 
     if (geoCat === 'vinklar') {
         applyAdaptiveGrid(container, 3);
+        container.appendChild(makeInstruction('Mät vinkeln med din gradskiva och skriv svaret.'));
         const angleCount = count || (Math.floor(Math.random() * 4) + 6);
         const seen = new Set();
         for (let i = 0; i < angleCount; i++) {
@@ -175,6 +176,7 @@ export function generate(container, answers, count) {
         if (document.getElementById('geo-cirkel')?.checked) selectedShapes.push('cirkel');
         if (selectedShapes.length === 0) selectedShapes.push('kvadrat');
         applyAdaptiveGrid(container, 2);
+        container.appendChild(makeInstruction(geoCat === 'omkrets' ? 'Beräkna omkretsen av varje figur.' : 'Beräkna arean av varje figur.'));
         const seen = new Set();
         for (let i = 0; i < (count || 6); i++) {
             const shape = selectedShapes[i % selectedShapes.length];

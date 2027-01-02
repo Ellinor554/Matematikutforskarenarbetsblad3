@@ -1,4 +1,4 @@
-import { applyAdaptiveGrid } from '../utils.js';
+import { applyAdaptiveGrid, makeInstruction } from '../utils.js';
 
 export function settings() {
     return `
@@ -96,13 +96,6 @@ function pickClockTime(seen, allowedMins) {
     } while (seen.has(h + ':' + m) && attempts < 100);
     seen.add(h + ':' + m);
     return { h, m };
-}
-
-function makeInstruction(text) {
-    const div = document.createElement('div');
-    div.style.cssText = 'grid-column:1/-1;font-size:0.78rem;color:#374151;font-style:italic;margin-bottom:2px;padding-bottom:6px;border-bottom:1px solid #e5e7eb;';
-    div.textContent = text;
-    return div;
 }
 
 export function generate(container, answers, count) {

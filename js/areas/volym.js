@@ -1,4 +1,4 @@
-import { applyAdaptiveGrid } from '../utils.js';
+import { applyAdaptiveGrid, makeInstruction } from '../utils.js';
 
 export function settings() {
     return `
@@ -123,6 +123,7 @@ export function generate(container, answers, count) {
             return;
         }
         applyAdaptiveGrid(container, 2);
+        container.appendChild(makeInstruction('Fyll i de saknade volymerna med rätt enhet.'));
         const seen = new Set();
         for (let i = 0; i < (count || 18); i++) {
             let fromUnit, toUnit, amount, answerNum, dedupAttempts = 0;
@@ -163,6 +164,7 @@ export function generate(container, answers, count) {
         if (useCylinder) shapes.push('cylinder');
         if (shapes.length === 0) shapes.push('ratblock');
         applyAdaptiveGrid(container, 2);
+        container.appendChild(makeInstruction('Beräkna volymen av varje figur. Skriv svaret med enhet.'));
         const seen = new Set();
         for (let i = 0; i < (count || 6); i++) {
             const shape = shapes[i % shapes.length];

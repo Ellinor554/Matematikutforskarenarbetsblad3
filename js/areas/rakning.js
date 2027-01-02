@@ -1,4 +1,4 @@
-import { applyAdaptiveGrid } from '../utils.js';
+import { applyAdaptiveGrid, makeInstruction } from '../utils.js';
 
 export function settings() {
     return `
@@ -193,6 +193,7 @@ export function generate(container, answers, count) {
     }
 
     applyAdaptiveGrid(container, 3);
+    container.appendChild(makeInstruction('Beräkna talen med uppställning och skriv svaret.'));
     const seen = new Set();
     for (let i = 0; i < (count || 15); i++) {
         let n1, n2, dedupAttempts = 0;

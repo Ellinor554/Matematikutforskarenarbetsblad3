@@ -1,4 +1,4 @@
-import { applyAdaptiveFlex } from '../utils.js';
+import { applyAdaptiveFlex, makeInstruction } from '../utils.js';
 
 export function settings() {
     return `
@@ -109,6 +109,7 @@ function generateNumberLineTask(nlRangeSel) {
 
 export function generate(container, answers, count) {
     applyAdaptiveFlex(container, 'gap:20px;padding:4px 0;width:100%;overflow:hidden;');
+    container.appendChild(makeInstruction('Skriv in de saknade talen på tallinjen.'));
     const nlRangeSel = document.getElementById('nl-range')?.value ?? 'mix';
     const seen = new Set();
 
