@@ -40,7 +40,7 @@ export function initSettings() {
 
 export function updateKlockanSettings() {
     const mode = document.getElementById('clock-mode')?.value || 'analog-write';
-    const count = mode === 'interval' ? 8 : 12;
+    const count = mode === 'interval' ? 8 : mode === 'analog-draw' ? 16 : 12;
     const countInput = document.getElementById('task-count-input');
     if (countInput) countInput.value = count;
     if (window.setTaskCount) window.setTaskCount(count);
