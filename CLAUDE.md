@@ -65,17 +65,43 @@ value.toFixed(1).replace('.', ',')
 String(val).replace('.', ',')
 ```
 
-## Sidfyllnadskontroll (sections-overflow)
+## Sidfyllnadskontroll — kritisk arkitektur
 
-Sidfoten på **draft-sidan** måste vara en vanlig flex-child (`flex-shrink:0`) — INTE `position:absolute`.
-Om den är absolut räknas den inte in i flex-layouten, och `sections-flex-container` sväller upp och
-täcker in fotens area. Det gör att `fitSectionsToPage` mäter fel tillgänglig höjd och låter content
-smita förbi gränsen vid utskrift.
+Det här är en grundfunktion. Bryt inte mot dessa regler.
 
-- Blockgräns: `currentSectionZoom < 0.85` i `updateSectionBtn()` → knapp inaktiveras, sektion kastas
-- Varningsgräns: `ratio < 0.95` i `fitSectionsToPage()` → varningstext visas
+### Sidfötter måste vara flex-children, ALDRIG `position:absolute`
 
-**Ändra aldrig draft-sidfoten till `position:absolute`.**
+Gäller **båda** sidfötterna: `makePageFooter()` (häftsidor) och draft-sidans sidfot.
+
+Om sidfoten är absolut räknas den inte in i flex-layouten. `sections-flex-container` sväller upp och
+täcker in fotens ~30px. `fitSectionsToPage` mäter fel tillgänglig höjd och låter content smita förbi.
+
+```js
+// RÄTT — flex-child
+<div class="flex justify-between ..." style="flex-shrink:0;">
+// FEL — absolut position
+<div class="absolute bottom-6 left-12 right-12 ...">
+```
+
+### Zoom måste sparas när sida läggs till häftet
+
+`addToBooklet()` sparar `zoom: currentSectionZoom` med varje sida.
+`renderPreview()` applicerar `zoom:${page.zoom || 1}` på content-diven vid rendering.
+
+**Varför:** Zoom appliceras på skärmen för att visa att innehållet passar. Om det inte sparas
+renderas allt i full storlek vid utskrift och flödar utanför sidan.
+
+### Content-wrapper på häftsidor måste ha overflow:hidden
+
+```html
+<div style="flex:1;min-height:0;overflow:hidden;">          <!-- klipper säkert -->
+    <div class="..." style="...;zoom:${page.zoom};">        <!-- skalat content -->
+```
+
+### Detektionsgränser i fitSectionsToPage()
+
+- Blockgräns: `currentSectionZoom < 0.85` → knapp inaktiveras, sektion kastas, toast visas
+- Varningsgräns: `ratio < 0.95` → varningstext "Sidan börjar bli full"
 
 ## Utskrift
 
