@@ -360,7 +360,7 @@ function renderPreview() {
     const container = document.getElementById('preview-container');
     const today = new Date().toLocaleDateString('sv-SE');
     const PAGE_HEADER = `
-        <div class="flex justify-between items-start border-b-2 border-gray-100 pb-4 mb-6">
+        <div class="flex justify-between items-start border-b-2 border-gray-100 pb-4 mb-6" style="flex-shrink:0;">
             <div>
                 <h2 class="text-3xl font-black text-gray-800 tracking-tighter" style="font-family: 'Crimson Pro', serif;">__TITLE__</h2>
                 <p class="text-[10px] text-soft-muted uppercase tracking-[0.2em] mt-1 font-bold">Matematikutforskaren</p>
@@ -371,7 +371,7 @@ function renderPreview() {
             </div>
         </div>`;
     const makePageFooter = (pageNum, total) => `
-        <div class="absolute bottom-6 left-12 right-12 flex justify-between items-center text-[8px] text-gray-300 uppercase tracking-widest border-t pt-3">
+        <div class="flex justify-between items-center text-[8px] text-gray-300 uppercase tracking-widest border-t pt-3" style="flex-shrink:0;">
             <span>© Matematikutforskaren - Pedagogiskt material</span>
             <span>Sida ${pageNum} av ${total}</span>
             <span>${today}</span>
@@ -382,7 +382,9 @@ function renderPreview() {
     html += bookletPages.map((page, i) => `
         <div class="a4-page">
             ${PAGE_HEADER.replace('__TITLE__', page.title)}
-            <div class="${page.contentClass}" style="${page.contentStyle ? page.contentStyle + ';' : ''}flex:1;">${page.contentHTML}</div>
+            <div style="flex:1;min-height:0;overflow:hidden;">
+                <div class="${page.contentClass}" style="${page.contentStyle ? page.contentStyle + ';' : ''}zoom:${(page.zoom || 1).toFixed(4)};">${page.contentHTML}</div>
+            </div>
             ${makePageFooter(i + 1, totalBookletPages)}
         </div>`).join('');
 
@@ -534,7 +536,7 @@ function addToBooklet() {
             </div>`).join('');
     }
     const allAnswers = draftSections.flatMap(s => s.answers);
-    bookletPages.push({ id: pageCounter, title, contentClass, contentStyle, contentHTML, answers: allAnswers, sections: draftSections.map(s => ({ ...s })) });
+    bookletPages.push({ id: pageCounter, title, contentClass, contentStyle, contentHTML, answers: allAnswers, sections: draftSections.map(s => ({ ...s })), zoom: currentSectionZoom });
     draftSections = [];
     worksheetTitle = '';
     currentSectionZoom = 1.0;
