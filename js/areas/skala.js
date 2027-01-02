@@ -188,6 +188,9 @@ export function generate(container, answers, count) {
                 const targetUnit = SK_UNIT_FACTORS[addU1] < SK_UNIT_FACTORS[addU2] ? addU1 : addU2;
                 const a1 = Math.floor(Math.random() * 9) + 1, a2 = Math.floor(Math.random() * 9) + 1;
                 const ansVal = a1 * (SK_UNIT_FACTORS[addU1] / SK_UNIT_FACTORS[targetUnit]) + a2 * (SK_UNIT_FACTORS[addU2] / SK_UNIT_FACTORS[targetUnit]);
+                const blandadKey = `${a1}${addU1}+${a2}${addU2}`;
+                if (seen.has(blandadKey)) continue;
+                seen.add(blandadKey);
                 const taskNum = tasks.length + 1;
                 tasks.push({
                     answer: `${ansVal} ${targetUnit}`,

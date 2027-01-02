@@ -99,6 +99,12 @@ export function updateOpSettings() {
     container.innerHTML = html;
 }
 
+export function getTitle() {
+    const op = document.getElementById('math-op')?.value || '+';
+    const opNames = { '+': 'Addition', '-': 'Subtraktion', '*': 'Multiplikation', '/': 'Division' };
+    return 'Uppställning: ' + (opNames[op] || op);
+}
+
 export function toggleDecimalsSettings() {
     const useDecimals = document.getElementById('math-use-decimals')?.checked ?? false;
     const wrapper = document.getElementById('decimal-count-wrapper');

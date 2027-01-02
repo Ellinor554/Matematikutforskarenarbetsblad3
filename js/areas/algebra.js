@@ -461,7 +461,7 @@ function genTalföljder(container, answers, count) {
     for (let i = 0; i < count; i++) {
         const { all, blanks } = makeSeq();
         const blankSet = new Set(blanks);
-        answers.push(blanks.map(b => all[b]).join(', '));
+        answers.push(blanks.map(b => String(all[b]).replace('.', ',')).join(', '));
 
         const boxesHTML = all.map((n, idx) => {
             const blank = blankSet.has(idx);
@@ -509,7 +509,7 @@ function genEkvationer(container, answers, count) {
             // variabel på båda sidor: k1*v + a = k2*v + b
             () => { const x=rand(2,12),k1=rand(3,6),k2=rand(1,k1-1),a=rand(1,10),b=a+(k1-k2)*x; return {eq:`${k1}${v} + ${a} = ${k2}${v} + ${b}`,ans:`${v} = ${x}`}; },
             () => { const x=rand(2,12),k1=rand(3,6),k2=rand(1,k1-1),a=rand(1,10),b=(k1-k2)*x-a; if(b<0)return null; return {eq:`${k1}${v} − ${a} = ${k2}${v} + ${b}`,ans:`${v} = ${x}`}; },
-            () => { const x=rand(2,10),k1=rand(2,5),k2=rand(1,k1-1),c=rand(2,8); return {eq:`${k1}${v} = ${k2}${v} + ${c}`,ans:`${v} = ${Math.round(c/(k1-k2))}`}; },
+            () => { const x=rand(2,10),k1=rand(2,5),k2=rand(1,k1-1),c=(k1-k2)*x; return {eq:`${k1}${v} = ${k2}${v} + ${c}`,ans:`${v} = ${x}`}; },
             // negativa lösningar
             () => { const x=rand(1,8),a=rand(2,12); return {eq:`${v} + ${a} = ${a-x}`,ans:`${v} = −${x}`}; },
             () => { const x=rand(1,8),k=rand(2,5),a=rand(1,6); return {eq:`${k}${v} + ${a} = ${a-k*x}`,ans:`${v} = −${x}`}; },

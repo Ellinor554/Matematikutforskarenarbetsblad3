@@ -52,6 +52,7 @@ let draftSections = [];
 let taskCount = 6;
 let worksheetTitle = '';
 let currentSectionZoom = 1.0;
+let halvarkMode = false;
 const MAX_TASKS_PER_PAGE = 20;
 
 const AREA_DEFAULT_COUNTS = {
@@ -399,25 +400,56 @@ function renderPreview() {
         : [...new Set(draftSections.map(s => s.title))].join(' + ');
     const draftTitle = worksheetTitle.trim() || autoTitle;
 
-    html += `
-        <div class="a4-page draft-page">
-            <div class="flex justify-between items-start border-b-2 border-gray-100 pb-4 mb-6">
-                <div>
-                    <h2 id="paper-title" class="text-3xl font-black text-gray-800 tracking-tighter" style="font-family: 'Crimson Pro', serif;">${draftTitle}</h2>
-                    <p class="text-[10px] text-soft-muted uppercase tracking-[0.2em] mt-1 font-bold">Matematikutforskaren</p>
-                </div>
-                <div class="flex items-end gap-2 text-sm text-gray-400">
-                    <span class="font-bold uppercase text-[8px] mb-1">Namn:</span>
-                    <div class="w-40 border-b border-gray-300 h-5"></div>
-                </div>
+    // In halvark mode: prefer the live paper-title text (set by initSettings) over generic fallback
+    const livePaperTitle = document.getElementById('paper-title')?.innerText?.trim();
+    const halvarkDisplayTitle = worksheetTitle.trim() || livePaperTitle || AREA_NAMES[currentArea] || 'Arbetsblad';
+
+    const halfHeader = (idSuffix) => `
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #e5e7eb;padding-bottom:8px;margin-bottom:14px;">
+            <div>
+                <h2 id="paper-title${idSuffix}" style="font-family:'Crimson Pro',serif;font-size:1.6rem;font-weight:900;color:#1c2219;margin:0;line-height:1;">${halvarkDisplayTitle}</h2>
+                <p style="font-size:0.55rem;color:#9ca3af;text-transform:uppercase;letter-spacing:0.2em;font-weight:700;margin:3px 0 0;">Matematikutforskaren</p>
             </div>
-            ${draftBodyHTML}
-            <div class="absolute bottom-6 left-12 right-12 flex justify-between items-center text-[8px] text-gray-300 uppercase tracking-widest border-t pt-3">
-                <span>© Matematikutforskaren - Pedagogiskt material</span>
-                <span>Sida ${bookletPages.length + 1} av ${bookletPages.length + 1}</span>
-                <span id="page-date">${today}</span>
+            <div style="display:flex;align-items:flex-end;gap:6px;font-size:0.75rem;color:#9ca3af;">
+                <span style="font-weight:700;font-size:0.55rem;text-transform:uppercase;margin-bottom:2px;">Namn:</span>
+                <div style="width:120px;border-bottom:1px solid #d1d5db;height:18px;"></div>
             </div>
         </div>`;
+
+    if (halvarkMode) {
+        html += `
+            <div class="a4-page draft-page halvark-page">
+                <div class="halvark-half">
+                    ${halfHeader('')}
+                    <div id="content-area" style="flex:1;min-height:0;overflow:hidden;"></div>
+                </div>
+                <div class="halvark-cut"></div>
+                <div class="halvark-half">
+                    ${halfHeader('-bottom')}
+                    <div id="content-area-bottom" style="flex:1;min-height:0;overflow:hidden;"></div>
+                </div>
+            </div>`;
+    } else {
+        html += `
+            <div class="a4-page draft-page">
+                <div class="flex justify-between items-start border-b-2 border-gray-100 pb-4 mb-6">
+                    <div>
+                        <h2 id="paper-title" class="text-3xl font-black text-gray-800 tracking-tighter" style="font-family: 'Crimson Pro', serif;">${draftTitle}</h2>
+                        <p class="text-[10px] text-soft-muted uppercase tracking-[0.2em] mt-1 font-bold">Matematikutforskaren</p>
+                    </div>
+                    <div class="flex items-end gap-2 text-sm text-gray-400">
+                        <span class="font-bold uppercase text-[8px] mb-1">Namn:</span>
+                        <div class="w-40 border-b border-gray-300 h-5"></div>
+                    </div>
+                </div>
+                ${draftBodyHTML}
+                <div class="absolute bottom-6 left-12 right-12 flex justify-between items-center text-[8px] text-gray-300 uppercase tracking-widest border-t pt-3">
+                    <span>© Matematikutforskaren - Pedagogiskt material</span>
+                    <span>Sida ${bookletPages.length + 1} av ${bookletPages.length + 1}</span>
+                    <span id="page-date">${today}</span>
+                </div>
+            </div>`;
+    }
 
     container.innerHTML = html;
 }
@@ -595,7 +627,45 @@ function generateWorksheet() {
     if (!container) return;
     container.innerHTML = '';
     currentAnswers = [];
-    areas[currentArea]?.generate(container, currentAnswers);
+    areas[currentArea]?.generate(container, currentAnswers, taskCount);
+
+    if (halvarkMode) {
+        const bottom = document.getElementById('content-area-bottom');
+        if (bottom) {
+            const baseStyle = container.style.cssText;
+            // align-content:start prevents CSS grid from stretching rows to fill
+            // the container height, which causes top/bottom to look different.
+            // The halvark-half CSS class handles overflow clipping.
+            const flexFill = ';flex:1;min-height:0;align-content:start;';
+            container.style.cssText = baseStyle + flexFill;
+            bottom.className = container.className;
+            bottom.style.cssText = baseStyle + flexFill;
+            bottom.innerHTML = container.innerHTML;
+            // Sync title in case initSettings updated it after renderPreview
+            const topTitle = document.getElementById('paper-title');
+            const bottomTitle = document.getElementById('paper-title-bottom');
+            if (topTitle && bottomTitle) bottomTitle.innerText = topTitle.innerText;
+        }
+    }
+}
+
+function setHalvark(enabled) {
+    halvarkMode = enabled;
+    if (enabled) {
+        const areaDefault = AREA_DEFAULT_COUNTS[currentArea] || 6;
+        const half = Math.max(4, Math.floor(areaDefault / 2));
+        taskCount = half;
+        const countInput = document.getElementById('task-count-input');
+        if (countInput) countInput.value = half;
+    } else {
+        // Restore area default when turning off
+        const areaDefault = AREA_DEFAULT_COUNTS[currentArea] || 6;
+        taskCount = areaDefault;
+        const countInput = document.getElementById('task-count-input');
+        if (countInput) countInput.value = areaDefault;
+    }
+    renderPreview();
+    generateWorksheet();
 }
 
 // ── Zoom ─────────────────────────────────────────────────────────────────────
@@ -646,6 +716,7 @@ window.printBooklet            = printBooklet;
 window.toggleCoverPage         = toggleCoverPage;
 window.updateCoverTitle        = function(val) { coverPageTitle = val; renderPreview(); applyZoom(); };
 window.setWorksheetTitle       = function(val) { worksheetTitle = val; renderPreview(); applyZoom(); };
+window.setHalvark              = setHalvark;
 window.adjustZoom              = adjustZoom;
 window.resetZoom               = resetZoom;
 // Area-specific callbacks used in dynamically injected settings HTML

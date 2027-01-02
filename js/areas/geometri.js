@@ -37,6 +37,12 @@ export function initSettings() {
     updateGeometriSettings();
 }
 
+export function getTitle() {
+    const cat = document.getElementById('geo-category')?.value ?? 'vinklar';
+    const names = { vinklar: 'Vinklar', omkrets: 'Omkrets', area: 'Area' };
+    return 'Geometri: ' + (names[cat] || cat);
+}
+
 export function updateGeometriSettings() {
     const cat = document.getElementById('geo-category')?.value ?? 'vinklar';
     const title = document.getElementById('paper-title');
@@ -93,7 +99,7 @@ function drawShapeOmkrets(shape) {
         </svg>`;
     } else {
         const r = Math.floor(Math.random() * 5) + 3;
-        answer = `${(2 * Math.PI * r).toFixed(1)} cm`;
+        answer = `${(2 * Math.PI * r).toFixed(1).replace('.', ',')} cm`;
         svg = `<svg width="160" height="140" viewBox="0 0 160 140" preserveAspectRatio="xMidYMid meet" style="max-width:260px;max-height:260px;">
           <circle cx="80" cy="68" r="52" fill="none" stroke="black" stroke-width="2"/>
           <line x1="80" y1="68" x2="132" y2="68" stroke="black" stroke-width="2"/>
@@ -124,7 +130,7 @@ function drawShapeArea(shape) {
     } else if (shape === 'triangel') {
         const b = Math.floor(Math.random() * 8) + 4, h = Math.floor(Math.random() * 6) + 3;
         const areaVal = 0.5 * b * h;
-        answer = `${Number.isInteger(areaVal) ? areaVal : areaVal.toFixed(1)} cm²`;
+        answer = `${Number.isInteger(areaVal) ? areaVal : areaVal.toFixed(1).replace('.', ',')} cm²`;
         svg = `<svg width="170" height="145" viewBox="0 0 170 145" preserveAspectRatio="xMidYMid meet" style="max-width:260px;max-height:260px;">
           <polygon points="85,16 14,112 156,112" fill="none" stroke="black" stroke-width="2"/>
           <line x1="85" y1="16" x2="85" y2="112" stroke="black" stroke-width="1.5" stroke-dasharray="5,3"/>
@@ -133,7 +139,7 @@ function drawShapeArea(shape) {
         </svg>`;
     } else {
         const r = Math.floor(Math.random() * 5) + 3;
-        answer = `${(Math.PI * r * r).toFixed(1)} cm²`;
+        answer = `${(Math.PI * r * r).toFixed(1).replace('.', ',')} cm²`;
         svg = `<svg width="160" height="140" viewBox="0 0 160 140" preserveAspectRatio="xMidYMid meet" style="max-width:260px;max-height:260px;">
           <circle cx="80" cy="68" r="52" fill="none" stroke="black" stroke-width="2"/>
           <line x1="80" y1="68" x2="132" y2="68" stroke="black" stroke-width="2"/>

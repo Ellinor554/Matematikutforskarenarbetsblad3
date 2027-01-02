@@ -86,7 +86,7 @@ function drawRatblock() {
 function drawCylinder() {
     const r = Math.floor(Math.random() * 4) + 2;
     const h = Math.floor(Math.random() * 7) + 3;
-    const vol = (Math.PI * r * r * h).toFixed(1);
+    const vol = (Math.PI * r * r * h).toFixed(1).replace('.', ',');
     const answer = `${vol} cm³`;
     const key = `cyl${r}x${h}`;
     const ew = 56, eh = 18, cylH = Math.min(h * 11, 110);

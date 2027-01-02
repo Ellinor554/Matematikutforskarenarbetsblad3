@@ -19,6 +19,17 @@ export function initSettings() {
     updateBråkSettings();
 }
 
+export function getTitle() {
+    const taskType = document.getElementById('frac-task-type')?.value || 'visual';
+    const names = {
+        visual: 'Bråk & Procent: Skriv bråket', addsub: 'Bråk & Procent: Addition och subtraktion',
+        fracpct: 'Bråk & Procent: Bråk till procent', compare: 'Bråk & Procent: Jämföra bråk',
+        mixed: 'Bråk & Procent: Bråkform och Blandad form', simplify: 'Bråk & Procent: Förkorta och förlänga',
+        triple: 'Bråk & Procent: Trippelkopplingen'
+    };
+    return names[taskType] || 'Bråk & Procent';
+}
+
 export function updateBråkSettings() {
     const taskType = document.getElementById('frac-task-type')?.value || 'visual';
     const title = document.getElementById('paper-title');

@@ -122,7 +122,7 @@ export function generate(container, answers, count) {
         task.pointIndices.forEach(idx => {
             const v = task.windowStart + idx * task.step;
             const val = task.decimal ? parseFloat(v.toFixed(1)) : Math.round(v);
-            answers.push(String(val));
+            answers.push(task.decimal ? String(val).replace('.', ',') : String(val));
         });
         const div = document.createElement('div');
         div.style.cssText = 'width:100%;min-width:0;flex:none;display:flex;flex-direction:column;overflow:hidden;';

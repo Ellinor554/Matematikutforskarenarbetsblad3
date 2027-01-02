@@ -26,6 +26,15 @@ export function initSettings() {
     updateDecimaltalSettings();
 }
 
+export function getTitle() {
+    const sub = document.getElementById('dec-sub')?.value || 'addition';
+    const names = {
+        addition: 'Decimaltal: Addition', subtraktion: 'Decimaltal: Subtraktion',
+        brakform: 'Decimaltal: Bråkform', avrundning: 'Decimaltal: Avrundning'
+    };
+    return names[sub] || 'Decimaltal';
+}
+
 export function updateDecimaltalSettings() {
     const sub = document.getElementById('dec-sub')?.value || 'addition';
     const title = document.getElementById('paper-title');
