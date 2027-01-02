@@ -38,7 +38,7 @@ Om ett område har underlägen med olika lämpligt antal (t.ex. "Tidsskillnad" =
 2. Anropas från `onchange` på alla dropdowns som byter underkategori
 3. Anropar `window.setTaskCount(n)` och sätter `document.getElementById('task-count-input').value = n`
 
-Se `algebra.js`, `klockan.js`, `volym.js`, `skala.js` som exempel.
+Se `algebra.js`, `klockan.js`, `volym.js` som exempel. (`skala.js` har bara ett läge och behöver inte detta mönster.)
 
 ---
 

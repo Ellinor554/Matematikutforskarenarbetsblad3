@@ -5,6 +5,7 @@ import * as brak       from './areas/brak.js';
 import * as tallinjer  from './areas/tallinjer.js';
 import * as volym      from './areas/volym.js';
 import * as skala      from './areas/skala.js';
+import * as langd      from './areas/langd.js';
 import * as geometri   from './areas/geometri.js';
 import * as koordinater from './areas/koordinater.js';
 import * as algebra     from './areas/algebra.js';
@@ -18,6 +19,7 @@ const areas = {
     'tallinjer':      tallinjer,
     'volym':          volym,
     'skala':          skala,
+    'längd':          langd,
     'geometri_objekt': geometri,
     'koordinater':    koordinater,
     'algebra':        algebra,
@@ -27,14 +29,14 @@ const areas = {
 const AREA_NAMES = {
     'räkning': 'Uppställning', 'decimaltal': 'Decimaltal', 'klockan': 'Klockan',
     'bråk': 'Bråk och procent', 'tallinjer': 'Tallinjer', 'volym': 'Volym',
-    'skala': 'Skala och längd', 'geometri_objekt': 'Geometri', 'koordinater': 'Koordinatsystem',
+    'skala': 'Skala', 'längd': 'Längdomvandling', 'geometri_objekt': 'Geometri', 'koordinater': 'Koordinatsystem',
     'algebra': 'Algebra',
     'huvudräkning': 'Huvudräkning',
 };
 
 const AREA_CATEGORIES = {
     'räkning': 'de-fyra', 'tallinjer': 'taluppf', 'klockan': 'tid',
-    'geometri_objekt': 'geometri', 'volym': 'volym-skala', 'skala': 'volym-skala',
+    'geometri_objekt': 'geometri', 'volym': 'volym-skala', 'skala': 'volym-skala', 'längd': 'volym-skala',
     'bråk': 'brak-dec', 'decimaltal': 'brak-dec', 'koordinater': 'algebra',
     'algebra': 'algebra',
     'huvudräkning': 'taluppf'
@@ -61,7 +63,7 @@ const MAX_TASKS_PER_PAGE = 20;
 // När du lägger till ett nytt område: lägg alltid till en post här.
 const AREA_DEFAULT_COUNTS = {
     'räkning': 15, 'decimaltal': 20, 'bråk': 12, 'tallinjer': 6,
-    'volym': 18, 'skala': 18, 'geometri_objekt': 6, 'klockan': 12, 'koordinater': 2, 'algebra': 8, 'huvudräkning': 30,
+    'volym': 18, 'skala': 8, 'längd': 18, 'geometri_objekt': 6, 'klockan': 12, 'koordinater': 2, 'algebra': 8, 'huvudräkning': 30,
 };
 
 // ── Category navigation ──────────────────────────────────────────────────────
@@ -664,7 +666,6 @@ window.updateDecimaltalSettings = decimaltal.updateDecimaltalSettings;
 window.updateBråkSettings      = brak.updateBråkSettings;
 window.updateKlockanSettings   = klockan.updateKlockanSettings;
 window.updateVolymSettings     = volym.updateVolymSettings;
-window.updateSkalaSettings     = skala.updateSkalaSettings;
 window.updateSkalaScales       = skala.updateSkalaScales;
 window.updateGeometriSettings  = geometri.updateGeometriSettings;
 window.updateAlgebraSettings   = algebra.updateAlgebraSettings;
