@@ -65,6 +65,18 @@ value.toFixed(1).replace('.', ',')
 String(val).replace('.', ',')
 ```
 
+## Sidfyllnadskontroll (sections-overflow)
+
+Sidfoten på **draft-sidan** måste vara en vanlig flex-child (`flex-shrink:0`) — INTE `position:absolute`.
+Om den är absolut räknas den inte in i flex-layouten, och `sections-flex-container` sväller upp och
+täcker in fotens area. Det gör att `fitSectionsToPage` mäter fel tillgänglig höjd och låter content
+smita förbi gränsen vid utskrift.
+
+- Blockgräns: `currentSectionZoom < 0.85` i `updateSectionBtn()` → knapp inaktiveras, sektion kastas
+- Varningsgräns: `ratio < 0.95` i `fitSectionsToPage()` → varningstext visas
+
+**Ändra aldrig draft-sidfoten till `position:absolute`.**
+
 ## Utskrift
 
 Lägg `class="no-print"` på alla element med `position:fixed` som inte ska synas vid utskrift.

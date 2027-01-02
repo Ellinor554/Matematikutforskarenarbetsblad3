@@ -247,7 +247,7 @@ function fitSectionsToPage() {
         const ratio = available / natural;
         wrapper.style.zoom = String(ratio.toFixed(4));
         currentSectionZoom = ratio;
-        if (tightMsg) tightMsg.style.display = ratio < 0.90 ? 'block' : 'none';
+        if (tightMsg) tightMsg.style.display = ratio < 0.95 ? 'block' : 'none';
     } else {
         currentSectionZoom = 1.0;
         if (tightMsg) tightMsg.style.display = 'none';
@@ -389,7 +389,7 @@ function renderPreview() {
     const draftBodyHTML = draftSections.length === 0
         ? `<div id="content-area" style="flex:1;min-height:0;"></div>`
         : `<div id="sections-flex-container" style="flex:1;min-height:0;overflow:hidden;">` +
-          `<div id="sections-scale-wrapper">` +
+          `<div id="sections-scale-wrapper" style="overflow:hidden;">` +
           draftSections.map((s, i) => `
             <div style="position:relative;${i > 0 ? 'margin-top:14px;padding-top:14px;border-top:1.5px solid #e8e3db;' : ''}">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -406,7 +406,7 @@ function renderPreview() {
 
     html += `
             <div class="a4-page draft-page">
-                <div class="flex justify-between items-start border-b-2 border-gray-100 pb-4 mb-6">
+                <div class="flex justify-between items-start border-b-2 border-gray-100 pb-4 mb-6" style="flex-shrink:0;">
                     <div>
                         <h2 id="paper-title" class="text-3xl font-black text-gray-800 tracking-tighter" style="font-family: 'Crimson Pro', serif;">${draftTitle}</h2>
                         <p class="text-[10px] text-soft-muted uppercase tracking-[0.2em] mt-1 font-bold">Matematikutforskaren</p>
@@ -417,7 +417,7 @@ function renderPreview() {
                     </div>
                 </div>
                 ${draftBodyHTML}
-                <div class="absolute bottom-6 left-12 right-12 flex justify-between items-center text-[8px] text-gray-300 uppercase tracking-widest border-t pt-3">
+                <div class="flex justify-between items-center text-[8px] text-gray-300 uppercase tracking-widest border-t pt-3" style="flex-shrink:0;">
                     <span>© Matematikutforskaren - Pedagogiskt material</span>
                     <span>Sida ${bookletPages.length + 1} av ${bookletPages.length + 1}</span>
                     <span id="page-date">${today}</span>
